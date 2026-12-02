@@ -35,8 +35,8 @@ public final class PortalLinks {
      * one (kubejs/data/mintmachine/worldgen/density_function/sky_islands/site_distance.json).
      */
     static final ResourceLocation SKY_SITE_DISTANCE = ResourceLocation.parse("mintmachine:sky_islands/site_distance");
-    private static final int[][] SITE_NUDGES = {{0, 0}, {7, -5}, {-9, 6}, {12, 11}, {-14, -12}, {20, -3}, {-3, 21},
-            {26, 26}};
+    private static final int[][] SITE_NUDGES = {
+            {0, 0}, {7, -5}, {-9, 6}, {12, 11}, {-14, -12}, {20, -3}, {-3, 21}, {26, 26}};
 
     static PortalLinkingStorage storage() {
         return Portals.PORTAL_LINKING_STORAGE;
@@ -76,11 +76,11 @@ public final class PortalLinks {
                 return new Destination(dst, p, axis, portal);
             }
         }
-        BlockPos spot = dim.equals(Realm.SKY.dimension) ? skyArrival(dst, portal, rect.corner().getX(),
-                rect.corner().getZ()) : null;
+        int x = rect.corner().getX();
+        int z = rect.corner().getZ();
+        BlockPos spot = dim.equals(Realm.SKY.dimension) ? skyArrival(dst, portal, x, z) : null;
         if (spot == null) {
-            spot = new BlockPos(rect.corner().getX(), arrivalY(dst, dim, rect.corner().getX(), rect.corner().getZ()),
-                    rect.corner().getZ());
+            spot = new BlockPos(x, arrivalY(dst, dim, x, z), z);
         }
         PortalShapes.build(dst, realm, portal, spot, rect.axis());
         storage.createLink(rect.corner(), level.dimension(), spot, dst.dimension());
@@ -127,8 +127,11 @@ public final class PortalLinks {
             return null;
         }
         for (int[] nudge : SITE_NUDGES) {
-            int qx = x + nudge[0], qz = z + nudge[1];
-            double d0 = distance(fn, qx, qz), d1 = distance(fn, qx + 4, qz), d2 = distance(fn, qx, qz + 4);
+            int qx = x + nudge[0];
+            int qz = z + nudge[1];
+            double d0 = distance(fn, qx, qz);
+            double d1 = distance(fn, qx + 4, qz);
+            double d2 = distance(fn, qx, qz + 4);
             int sx = (int) Math.round(qx + (d0 * d0 - d1 * d1 + 16) / 8);
             int sz = (int) Math.round(qz + (d0 * d0 - d2 * d2 + 16) / 8);
             if (distance(fn, sx, sz) < 1.5) {
@@ -153,9 +156,8 @@ public final class PortalLinks {
         }
         int[] site = nearestSite(level, x, z);
         if (site == null) {
-            MintMachineRealms.LOG.info(
-                    "{}open sky and no island sites found (is the new Sky Islands terrain installed?), so a pad at Y "
-                    + "{}", where, SKY_PAD_Y);
+            MintMachineRealms.LOG.info("{}open sky and no island sites found (is the new Sky Islands terrain "
+                    + "installed?), so a pad at Y {}", where, SKY_PAD_Y);
             return null;
         }
         for (int ring = 0; ring <= 3; ring++) {
@@ -164,13 +166,13 @@ public final class PortalLinks {
                     if (Math.max(Math.abs(i), Math.abs(j)) != ring) {
                         continue;
                     }
-                    int cx = site[0] + i * 9, cz = site[1] + j * 9;
+                    int cx = site[0] + i * 9;
+                    int cz = site[1] + j * 9;
                     int cy = PortalShapes.surface(level, cx, cz);
                     if (cy > min && !PortalShapes.portalNear(level, portal, cx, cy, cz)) {
-                        MintMachineRealms.LOG.info(
-                                "{}open sky, built on the nearest island at ({}, {}, {}), {} blocks away", where,
-                                cx, cy, cz,
-                                Math.round(Math.sqrt((double) (cx - x) * (cx - x) + (double) (cz - z) * (cz - z))));
+                        long away = Math.round(Math.sqrt((double) (cx - x) * (cx - x) + (double) (cz - z) * (cz - z)));
+                        MintMachineRealms.LOG.info("{}open sky, built on the nearest island at ({}, {}, {}), {} blocks "
+                                + "away", where, cx, cy, cz, away);
                         return new BlockPos(cx, cy, cz);
                     }
                 }

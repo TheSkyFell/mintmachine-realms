@@ -8,21 +8,23 @@ import net.minecraft.world.level.block.Blocks;
 
 /** The pack's two dimensions with portals of their own, and the names of everything else the portals touch. */
 public enum Realm {
-    OCEAN("create:copper_casing", "kubejs:ocean_key", "mintmachine:deep_ocean", "the Deep Ocean", Blocks.SPRUCE_PLANKS,
-            0x2E9CCA),
-    SKY("create:brass_casing", "kubejs:sky_key", "mintmachine:sky_islands", "the Sky Islands", Blocks.SMOOTH_STONE,
-    0xF2C14E);
+    OCEAN("create:copper_casing", "kubejs:ocean_key", "mintmachine:deep_ocean", "the Deep Ocean",
+            Blocks.SPRUCE_PLANKS, 0x2E9CCA),
+    SKY("create:brass_casing", "kubejs:sky_key", "mintmachine:sky_islands", "the Sky Islands",
+            Blocks.SMOOTH_STONE, 0xF2C14E);
 
     /** Every BBL portal is this one block; the frame under it says which portal it is. */
     public static final ResourceLocation PORTAL = ResourceLocation.parse("portals:custom_portal");
     /** Create: Dimension's Steamworks Realm (2.0.0): its own portal block and dimension. */
-    public static final ResourceLocation STEAMWORKS_PORTAL = ResourceLocation.parse(
-            "create_dimension:steamworks_realm_portal");
+    public static final ResourceLocation STEAMWORKS_PORTAL =
+            ResourceLocation.parse("create_dimension:steamworks_realm_portal");
     public static final ResourceLocation STEAMWORKS = ResourceLocation.parse("create_dimension:steamworks_realm");
     public static final ResourceLocation HOME = ResourceLocation.parse("minecraft:overworld");
     public static final ResourceLocation HOMEWARD_COMPASS = ResourceLocation.parse("kubejs:homeward_compass");
 
-    public final ResourceLocation frame, key, dimension;
+    public final ResourceLocation frame;
+    public final ResourceLocation key;
+    public final ResourceLocation dimension;
     public final String displayName;
     /** The floor under a portal built in this dimension (in the Overworld it's spruce planks). */
     public final Block floor;

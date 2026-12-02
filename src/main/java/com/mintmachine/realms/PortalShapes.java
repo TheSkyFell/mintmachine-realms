@@ -57,8 +57,11 @@ public final class PortalShapes {
             return null;
         }
         Direction.Axis axis = axisOf(s);
-        int ax = axis == Direction.Axis.X ? 1 : 0, az = axis == Direction.Axis.Z ? 1 : 0;
-        int x = pos.getX(), y = pos.getY(), z = pos.getZ();
+        int ax = axis == Direction.Axis.X ? 1 : 0;
+        int az = axis == Direction.Axis.Z ? 1 : 0;
+        int x = pos.getX();
+        int y = pos.getY();
+        int z = pos.getZ();
         for (int n = 0; n < 21 && is(level, x - ax, y, z - az, portal); n++) {
             x -= ax;
             z -= az;
@@ -66,15 +69,16 @@ public final class PortalShapes {
         for (int n = 0; n < 21 && is(level, x, y - 1, z, portal); n++) {
             y--;
         }
-        int w = 1, h = 1;
+        int w = 1;
+        int h = 1;
         while (w < 21 && is(level, x + w * ax, y, z + w * az, portal)) {
             w++;
         }
         while (h < 21 && is(level, x, y + h, z, portal)) {
             h++;
         }
-        return new Rect(new BlockPos(x, y, z), axis, w, h, Realm.ofFrame(level.getBlockState(new BlockPos(x, y - 1,
-                z)).getBlock()));
+        Block frame = level.getBlockState(new BlockPos(x, y - 1, z)).getBlock();
+        return new Rect(new BlockPos(x, y, z), axis, w, h, Realm.ofFrame(frame));
     }
 
     /** A portal block of this kind touching the entity, or null. */
@@ -101,8 +105,10 @@ public final class PortalShapes {
      */
     static boolean frame(Level level, Realm realm, Block portal, int x, int y, int z, Direction.Axis axis) {
         Block frame = realm.frameBlock();
-        int ax = axis == Direction.Axis.X ? 1 : 0, az = axis == Direction.Axis.Z ? 1 : 0;
-        int w = 0, h = 0;
+        int ax = axis == Direction.Axis.X ? 1 : 0;
+        int az = axis == Direction.Axis.Z ? 1 : 0;
+        int w = 0;
+        int h = 0;
         while (w < 21 && open(level, portal, x + w * ax, y, z + w * az)) {
             w++;
         }
@@ -153,7 +159,8 @@ public final class PortalShapes {
 
     /** Fills the inside of a frame whose lower corner is pos with portal blocks (anything already lit is kept). */
     static void light(Level level, Block portal, BlockPos pos, Direction.Axis axis) {
-        int ax = axis == Direction.Axis.X ? 1 : 0, az = axis == Direction.Axis.Z ? 1 : 0;
+        int ax = axis == Direction.Axis.X ? 1 : 0;
+        int az = axis == Direction.Axis.Z ? 1 : 0;
         BlockState lit = withAxis(portal.defaultBlockState(), axis);
         for (int a = 0; a < 21 && open(level, portal, pos.getX() + a * ax, pos.getY(), pos.getZ() + a * az); a++) {
             for (int h = 0; h < 21; h++) {

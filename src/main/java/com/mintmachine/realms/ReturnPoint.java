@@ -23,8 +23,10 @@ public final class ReturnPoint {
 
     public static void remember(Player player, Level level, PortalShapes.Rect rect) {
         double yaw = Math.toRadians(player.getYRot());
-        double fx = -Math.sin(yaw), fz = Math.cos(yaw);
-        double x = rect.corner().getX() + 0.5, z = rect.corner().getZ() + 0.5;
+        double fx = -Math.sin(yaw);
+        double fz = Math.cos(yaw);
+        double x = rect.corner().getX() + 0.5;
+        double z = rect.corner().getZ() + 0.5;
         if (rect.axis() == Direction.Axis.X) {
             z -= (fz >= 0 ? 1 : -1) * 1.5;
         } else {

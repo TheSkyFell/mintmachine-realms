@@ -71,9 +71,9 @@ final class BblPortals {
             }
             Realm here = Realm.ofDimension(entity.level());
             if (here != null) {
-                player.displayClientMessage(Component.literal("Welcome to " + here.displayName
-                    + ". Walk back through the portal, or use a Homeward Compass, to go home.")
-                    .withStyle(ChatFormatting.GOLD), true);
+                String welcome = "Welcome to " + here.displayName
+                        + ". Walk back through the portal, or use a Homeward Compass, to go home.";
+                player.displayClientMessage(Component.literal(welcome).withStyle(ChatFormatting.GOLD), true);
             }
         } catch (RuntimeException e) {
             MintMachineRealms.LOG.error("[Realms] {} portal", realm.displayName, e);

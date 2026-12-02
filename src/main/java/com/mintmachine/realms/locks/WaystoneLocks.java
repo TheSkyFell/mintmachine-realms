@@ -43,10 +43,10 @@ public final class WaystoneLocks {
     /** The (empty) parameter of both entries. */
     public record LockParameter() {}
 
-    static final ResourceLocation REQUIREMENT = ResourceLocation.fromNamespaceAndPath(MintMachineRealms.MOD_ID,
-            "destination_lock");
-    static final ResourceLocation CONDITION = ResourceLocation.fromNamespaceAndPath(MintMachineRealms.MOD_ID,
-            "destination_locked");
+    static final ResourceLocation REQUIREMENT =
+            ResourceLocation.fromNamespaceAndPath(MintMachineRealms.MOD_ID, "destination_lock");
+    static final ResourceLocation CONDITION =
+            ResourceLocation.fromNamespaceAndPath(MintMachineRealms.MOD_ID, "destination_locked");
     private static final ThreadLocal<Lock> FOUND = new ThreadLocal<>();
     /** Warp plates ask every tick while someone stands on them: one action-bar line per player per 2 seconds. */
     private static final Map<UUID, Long> lastMessage = new ConcurrentHashMap<>();

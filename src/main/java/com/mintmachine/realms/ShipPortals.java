@@ -1,5 +1,6 @@
 package com.mintmachine.realms;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
@@ -34,14 +35,17 @@ final class ShipPortals implements AeroPortalType {
 
     private final ResourceLocation id;
     private final ResourceLocation portalId;
+    /** Looked up once: these are only made in common setup, when the block registry is complete. */
+    private final Block portal;
 
     private ShipPortals(String id, ResourceLocation portalId) {
         this.id = ResourceLocation.parse(id);
         this.portalId = portalId;
+        this.portal = PortalShapes.block(portalId);
     }
 
     /** The portal types this mod registered, for {@link ShipRiders}. */
-    static final java.util.List<ShipPortals> REGISTERED = new java.util.ArrayList<>();
+    static final List<ShipPortals> REGISTERED = new ArrayList<>();
 
     static void register() {
         if (ModList.get().isLoaded("portals")) {
@@ -59,7 +63,7 @@ final class ShipPortals implements AeroPortalType {
     }
 
     Block portal() {
-        return PortalShapes.block(portalId);
+        return portal;
     }
 
     @Override
@@ -95,13 +99,14 @@ final class ShipPortals implements AeroPortalType {
             if (rect == null) {
                 return null;
             }
-            Destination d = portalId.equals(Realm.STEAMWORKS_PORTAL) ? Steamworks.destination(level, rect)
+            Destination d = portalId.equals(Realm.STEAMWORKS_PORTAL)
+                    ? Steamworks.destination(level, rect)
                     : rect.realm() != null ? PortalLinks.destination(level, rect) : null;
             if (d == null) {
                 return null;
             }
-            return PortalDestination.of(d.level(), landing(rect, d, AabbUtil.worldAabb(sub),
-                    sub.logicalPose().position()), true, "mintmachine");
+            Vec3 at = landing(rect, d, AabbUtil.worldAabb(sub), sub.logicalPose().position());
+            return PortalDestination.of(d.level(), at, true, "mintmachine");
         } catch (RuntimeException e) {
             MintMachineRealms.LOG.error("[Realms] ship through the portal at {} in {}", hit,
                     level.dimension().location(), e);
@@ -120,10 +125,13 @@ final class ShipPortals implements AeroPortalType {
         boolean alongX = d.axis() == Direction.Axis.X;
         double plane = (alongX ? d.corner().getZ() : d.corner().getX()) + 0.5;
         double middle = (alongX ? d.corner().getX() : d.corner().getZ()) + width / 2.0;
-        double pMin = alongX ? box.minZ : box.minX, pMax = alongX ? box.maxZ : box.maxX,
-                pPos = alongX ? pos.z() : pos.x();
-        double aMin = alongX ? box.minX : box.minZ, aMax = alongX ? box.maxX : box.maxZ,
-                aPos = alongX ? pos.x() : pos.z();
+        // p: across the portal's plane; a: along it
+        double pMin = alongX ? box.minZ : box.minX;
+        double pMax = alongX ? box.maxZ : box.maxX;
+        double pPos = alongX ? pos.z() : pos.x();
+        double aMin = alongX ? box.minX : box.minZ;
+        double aMax = alongX ? box.maxX : box.maxZ;
+        double aPos = alongX ? pos.x() : pos.z();
         double across = side > 0 ? plane + SHIP_GAP + (pPos - pMin) : plane - SHIP_GAP - (pMax - pPos);
         double along = middle + (aPos - (aMin + aMax) / 2);
 

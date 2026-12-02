@@ -83,9 +83,10 @@ final class ShipRiders {
 
     private static AABB opening(PortalShapes.Rect r) {
         BlockPos c = r.corner();
-        return r.axis() == Direction.Axis.X ? new AABB(c.getX(), c.getY(), c.getZ(), c.getX() + r.w(), c.getY() + r.h(),
-                c.getZ() + 1)
-                : new AABB(c.getX(), c.getY(), c.getZ(), c.getX() + 1, c.getY() + r.h(), c.getZ() + r.w());
+        if (r.axis() == Direction.Axis.X) {
+            return new AABB(c.getX(), c.getY(), c.getZ(), c.getX() + r.w(), c.getY() + r.h(), c.getZ() + 1);
+        }
+        return new AABB(c.getX(), c.getY(), c.getZ(), c.getX() + 1, c.getY() + r.h(), c.getZ() + r.w());
     }
 
     private static void onTickEnd(ServerTickEvent.Post event) {
@@ -101,10 +102,11 @@ final class ShipRiders {
             try {
                 PortalDestination d = p.type().resolve(p.level(), p.sub(), p.portal());
                 boolean moved = d != null && PortalTeleport.dispatchResult(p.level(), p.sub(), d);
+                String outcome = moved
+                        ? "ship sent through with everyone on it"
+                        : "the ship couldn't go (see AeroPortals' message), so nobody went";
                 MintMachineRealms.LOG.info("[Realms] {} reached the {} portal at {} before their ship: {}", p.player(),
-                        p.type().id(), p.portal(),
-                        moved ? "ship sent through with everyone on it"
-                        : "the ship couldn't go (see AeroPortals' message), so nobody went");
+                        p.type().id(), p.portal(), outcome);
             } catch (RuntimeException e) {
                 MintMachineRealms.LOG.error("[Realms] sending a ship through the portal at {}", p.portal(), e);
             }

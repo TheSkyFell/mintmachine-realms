@@ -18,6 +18,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mintmachine.realms.MintMachineRealms;
 import com.mintmachine.realms.locks.LockRules.Lock;
+import com.mintmachine.realms.locks.client.ClientLocks;
 
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.network.chat.Component;
@@ -110,7 +111,7 @@ public final class DestinationLocks {
             return sp.getAdvancements().getOrStartProgress(holder).isDone();
         }
         if (player.level().isClientSide()) {
-            return com.mintmachine.realms.locks.client.ClientLocks.has(id);
+            return ClientLocks.has(id);
         }
         return true;
     }

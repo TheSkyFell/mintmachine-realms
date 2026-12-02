@@ -2,6 +2,7 @@ package com.mintmachine.realms;
 
 import org.slf4j.Logger;
 
+import com.mintmachine.realms.air.client.BacktankAirOverlay;
 import com.mintmachine.realms.locks.DestinationLocks;
 import com.mintmachine.realms.locks.WaystoneLocks;
 import com.mintmachine.realms.mixin.RealmsMixinPlugin;
@@ -62,7 +63,7 @@ public final class MintMachineRealms {
             }
         }));
         if (spaceAir() && FMLEnvironment.dist == Dist.CLIENT) {
-            com.mintmachine.realms.air.client.BacktankAirOverlay.init(modBus);
+            BacktankAirOverlay.init(modBus);
         }
         NeoForge.EVENT_BUS.addListener(ServerAboutToStartEvent.class, e -> DestinationLocks.load());
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickItem.class, HomewardCompass::onRightClick);
@@ -84,8 +85,8 @@ public final class MintMachineRealms {
             if (!(event.getEntity() instanceof Player player) || !(player.level() instanceof ServerLevel level)) {
                 return;
             }
-            if (!event.getDimension().location().equals(Realm.STEAMWORKS) || level.dimension().location()
-                    .equals(Realm.STEAMWORKS)) {
+            if (!event.getDimension().location().equals(Realm.STEAMWORKS)
+                    || level.dimension().location().equals(Realm.STEAMWORKS)) {
                 return;
             }
             PortalShapes.Rect rect = PortalShapes.rectNear(player, PortalShapes.block(Realm.STEAMWORKS_PORTAL));
