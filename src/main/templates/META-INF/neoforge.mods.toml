@@ -11,7 +11,7 @@ displayURL="https://github.com/TheSkyFell/mintmachine-realms"
 authors="${mod_authors}"
 credits="Made for the Create: Mint & Machine modpack"
 description='''
-The portals to Create: Mint & Machine's Deep Ocean and Sky Islands. A Create Copper Casing frame lit with the Ocean Key goes to the Deep Ocean, a Brass Casing frame lit with the Sky Key to the Sky Islands (BBL Portals). The first trip builds the portal on the other side: on a raft at the Deep Ocean's surface, on the nearest Sky Island, on the ground or a raft in the Overworld. With AeroPortals, airships and submarines sail through them and through the Steamworks Realm portal (Create: Dimension). The Homeward Compass takes you back to where you left from. Cataclysm's Deeplings spawn in the Deep Ocean's shallow ocean biomes but not in the Overworld's. The keys and compass are items of the pack's KubeJS scripts. Destination locks: an advancement a player needs before a Create: Northstar rocket or any Waystones teleport takes them to a dimension (config/mintmachine_realms/destination_locks.json).
+The portals to Create: Mint & Machine's Deep Ocean and Sky Islands. A Create Copper Casing frame lit with the Ocean Key goes to the Deep Ocean, a Brass Casing frame lit with the Sky Key to the Sky Islands (BBL Portals). The first trip builds the portal on the other side: on a raft at the Deep Ocean's surface, on the nearest Sky Island, on the ground or a raft in the Overworld. With AeroPortals, airships and submarines sail through them and through the Steamworks Realm portal (Create: Dimension). The Homeward Compass takes you back to where you left from. Cataclysm's Deeplings spawn in the Deep Ocean's shallow ocean biomes but not in the Overworld's. The keys and compass are items of the pack's KubeJS scripts. Destination locks: an advancement a player needs before a Create: Northstar rocket or any Waystones teleport takes them to a dimension (config/mintmachine_realms/destination_locks.json). Backtank air: once a sealed Northstar space suit's own oxygen runs out, the player breathes from a Create backtank worn on the chest or in a Curios slot.
 '''
 
 [[mixins]]
@@ -55,6 +55,12 @@ config="mintmachine_realms.mixins.json"
     side="BOTH"
 
 # Destination locks on Waystones teleports (through Waystones' own warp requirement list)
+[[dependencies.${mod_id}]]
+    modId="create"
+    type="optional"
+    versionRange="[6.0.10,)"
+    ordering="AFTER"
+    side="BOTH"
 [[dependencies.${mod_id}]]
     modId="waystones"
     type="optional"

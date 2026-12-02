@@ -5,7 +5,8 @@
   "plugin": "com.mintmachine.realms.mixin.RealmsMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "RocketLaunchMixin"
+    "RocketLaunchMixin",
+    "SuitAirMixin"
   ],
   "client": [
     "ClientAdvancementsAccessor"

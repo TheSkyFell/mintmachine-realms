@@ -9,10 +9,12 @@ import com.mojang.logging.LogUtils;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
@@ -29,6 +31,9 @@ import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
  * <p>
  * Destination locks (1.1.0): an advancement a player needs before a Northstar rocket or a Waystones teleport takes them
  * to a dimension ({@link DestinationLocks}, config/mintmachine_realms/destination_locks.json).
+ * <p>
+ * Backtank air (1.2.0): a sealed Northstar suit whose own oxygen is used up breathes from a Create backtank, worn on the
+ * chest or in a Curios slot ({@link com.mintmachine.realms.air.BacktankAir}).
  */
 @Mod(MintMachineRealms.MOD_ID)
 public final class MintMachineRealms {
@@ -43,7 +48,9 @@ public final class MintMachineRealms {
             DestinationLocks.load();
             if (ModList.get().isLoaded("waystones")) WaystoneLocks.register();
             if (ModList.get().isLoaded("northstar")) checkRocketHook();
+            if (spaceAir()) checkAirHook();
         }));
+        if (spaceAir() && FMLEnvironment.dist == Dist.CLIENT) com.mintmachine.realms.air.client.BacktankAirOverlay.init(modBus);
         NeoForge.EVENT_BUS.addListener(ServerAboutToStartEvent.class, e -> DestinationLocks.load());
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickItem.class, HomewardCompass::onRightClick);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.Clone.class, ReturnPoint::onClone);
@@ -66,6 +73,22 @@ public final class MintMachineRealms {
         } catch (RuntimeException e) {
             LOG.error("[Realms] Steamworks Realm return point", e);
         }
+    }
+
+    private static boolean spaceAir() {
+        return ModList.get().isLoaded("northstar") && ModList.get().isLoaded("create");
+    }
+
+    /** Northstar's oxygen class is loaded while its event handlers register, before setup, so the mixin has run. */
+    private static void checkAirHook() {
+        try {
+            Class.forName("com.lightning.northstar.world.oxygen.NorthstarOxygen", false, MintMachineRealms.class.getClassLoader());
+        } catch (ClassNotFoundException | LinkageError e) {
+            LOG.error("[Realms] Northstar's oxygen class not found: space suits don't use backtank air", e);
+            return;
+        }
+        if (RealmsMixinPlugin.airHooks() > 0) LOG.info("[Realms] Backtank air for space suits in place");
+        else LOG.error("[Realms] Backtank air hook did not land (NorthstarOxygen.onBreathe changed?): space suits don't use backtank air");
     }
 
     /** The rocket hook's mixin applies when Northstar's rocket class loads; load it now to see whether it landed. */

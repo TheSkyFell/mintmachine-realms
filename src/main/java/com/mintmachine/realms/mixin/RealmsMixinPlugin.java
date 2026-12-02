@@ -12,9 +12,10 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 import net.neoforged.fml.loading.LoadingModList;
 
-/** The rocket hook only with Northstar installed; counts whether it landed (its injector is optional). */
+/** The Northstar hooks only with Northstar (and Create) installed; counts whether they landed (their injectors are optional). */
 public final class RealmsMixinPlugin implements IMixinConfigPlugin {
     static volatile int rocketHooks;
+    static volatile int airHooks;
 
     static boolean loaded(String modId) {
         LoadingModList list = LoadingModList.get();
@@ -26,15 +27,21 @@ public final class RealmsMixinPlugin implements IMixinConfigPlugin {
         return rocketHooks;
     }
 
+    public static int airHooks() {
+        return airHooks;
+    }
+
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (mixinClassName.endsWith("RocketLaunchMixin")) return loaded("northstar");
+        if (mixinClassName.endsWith("SuitAirMixin")) return loaded("northstar") && loaded("create");
         return true;
     }
 
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
-        if (!mixinClassName.endsWith("RocketLaunchMixin")) return;
+        boolean rocket = mixinClassName.endsWith("RocketLaunchMixin");
+        if (!rocket && !mixinClassName.endsWith("SuitAirMixin")) return;
         int calls = 0;
         for (MethodNode m : targetClass.methods) {
             if (m.name.contains("mintmachine_realms$")) continue;
@@ -42,7 +49,8 @@ public final class RealmsMixinPlugin implements IMixinConfigPlugin {
                 if (insn instanceof MethodInsnNode call && call.name.contains("mintmachine_realms$")) calls++;
             }
         }
-        rocketHooks += calls;
+        if (rocket) rocketHooks += calls;
+        else airHooks += calls;
     }
 
     @Override public void onLoad(String mixinPackage) {}
