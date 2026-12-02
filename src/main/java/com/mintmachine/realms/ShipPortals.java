@@ -44,8 +44,12 @@ final class ShipPortals implements AeroPortalType {
     static final java.util.List<ShipPortals> REGISTERED = new java.util.ArrayList<>();
 
     static void register() {
-        if (ModList.get().isLoaded("portals")) add(new ShipPortals("mintmachine:portals", Realm.PORTAL));
-        if (ModList.get().isLoaded("create_dimension")) add(new ShipPortals("mintmachine:steamworks", Realm.STEAMWORKS_PORTAL));
+        if (ModList.get().isLoaded("portals")) {
+            add(new ShipPortals("mintmachine:portals", Realm.PORTAL));
+        }
+        if (ModList.get().isLoaded("create_dimension")) {
+            add(new ShipPortals("mintmachine:steamworks", Realm.STEAMWORKS_PORTAL));
+        }
         ShipRiders.register();
     }
 
@@ -88,13 +92,19 @@ final class ShipPortals implements AeroPortalType {
         try {
             Block portal = portal();
             PortalShapes.Rect rect = PortalShapes.rect(level, hit, portal);
-            if (rect == null) return null;
+            if (rect == null) {
+                return null;
+            }
             Destination d = portalId.equals(Realm.STEAMWORKS_PORTAL) ? Steamworks.destination(level, rect)
                     : rect.realm() != null ? PortalLinks.destination(level, rect) : null;
-            if (d == null) return null;
-            return PortalDestination.of(d.level(), landing(rect, d, AabbUtil.worldAabb(sub), sub.logicalPose().position()), true, "mintmachine");
+            if (d == null) {
+                return null;
+            }
+            return PortalDestination.of(d.level(), landing(rect, d, AabbUtil.worldAabb(sub),
+                    sub.logicalPose().position()), true, "mintmachine");
         } catch (RuntimeException e) {
-            MintMachineRealms.LOG.error("[Realms] ship through the portal at {} in {}", hit, level.dimension().location(), e);
+            MintMachineRealms.LOG.error("[Realms] ship through the portal at {} in {}", hit,
+                    level.dimension().location(), e);
             return null;
         }
     }
@@ -110,21 +120,24 @@ final class ShipPortals implements AeroPortalType {
         boolean alongX = d.axis() == Direction.Axis.X;
         double plane = (alongX ? d.corner().getZ() : d.corner().getX()) + 0.5;
         double middle = (alongX ? d.corner().getX() : d.corner().getZ()) + width / 2.0;
-        double pMin = alongX ? box.minZ : box.minX, pMax = alongX ? box.maxZ : box.maxX, pPos = alongX ? pos.z() : pos.x();
-        double aMin = alongX ? box.minX : box.minZ, aMax = alongX ? box.maxX : box.maxZ, aPos = alongX ? pos.x() : pos.z();
+        double pMin = alongX ? box.minZ : box.minX, pMax = alongX ? box.maxZ : box.maxX,
+                pPos = alongX ? pos.z() : pos.x();
+        double aMin = alongX ? box.minX : box.minZ, aMax = alongX ? box.maxX : box.maxZ,
+                aPos = alongX ? pos.x() : pos.z();
         double across = side > 0 ? plane + SHIP_GAP + (pPos - pMin) : plane - SHIP_GAP - (pMax - pPos);
         double along = middle + (aPos - (aMin + aMax) / 2);
 
-        // Height: submarines float at the surface of the Deep Ocean; everything else arrives 2 blocks above the portal's
-        // floor, or above whatever ground is under the ship
+        // Height: submarines float at the surface of the Deep Ocean; everything else arrives 2 blocks above the
+        // portal's floor, or above whatever ground is under the ship
         double bottom = d.corner().getY() + (d.level().dimension().location().equals(Realm.OCEAN.dimension) ? 0 : 2);
         double half = Math.max(pMax - pMin, aMax - aMin) / 2;
-        for (int i = -1; i <= 1; i++)
+        for (int i = -1; i <= 1; i++) {
             for (int j = -1; j <= 1; j++) {
                 int sx = (int) Math.floor(alongX ? along + i * half : across + j * half);
                 int sz = (int) Math.floor(alongX ? across + j * half : along + i * half);
                 bottom = Math.max(bottom, PortalShapes.surface(d.level(), sx, sz));
             }
+        }
         double cy = bottom + (pos.y() - box.minY);
         return alongX ? new Vec3(along, cy, across) : new Vec3(across, cy, along);
     }

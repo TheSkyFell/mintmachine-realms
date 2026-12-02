@@ -23,11 +23,16 @@ final class HomewardCompass {
     static final int COOLDOWN = 60;
 
     static void onRightClick(PlayerInteractEvent.RightClickItem event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
         ItemStack stack = event.getItemStack();
-        if (stack.isEmpty() || !Realm.HOMEWARD_COMPASS.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()))) return;
+        if (stack.isEmpty() || !Realm.HOMEWARD_COMPASS.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()))) {
+            return;
+        }
         if (!Realm.isAway(player.level())) {
-            player.displayClientMessage(Component.literal("The needle only moves in the Deep Ocean, the Sky Islands or the Steamworks Realm.")
+            player.displayClientMessage(Component.literal(
+                    "The needle only moves in the Deep Ocean, the Sky Islands or the Steamworks Realm.")
                     .withStyle(ChatFormatting.RED), true);
             return;
         }

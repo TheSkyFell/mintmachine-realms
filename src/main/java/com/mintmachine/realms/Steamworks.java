@@ -28,7 +28,9 @@ final class Steamworks {
         boolean toRealm = !level.dimension().location().equals(Realm.STEAMWORKS);
         ResourceLocation dim = toRealm ? Realm.STEAMWORKS : Realm.HOME;
         ServerLevel dst = PortalLinks.level(level, dim);
-        if (dst == null) return null;
+        if (dst == null) {
+            return null;
+        }
         double scale = DimensionType.getTeleportationScale(level.dimensionType(), dst.dimensionType());
         WorldBorder border = dst.getWorldBorder();
         BlockPos c = rect.corner();
@@ -39,7 +41,9 @@ final class Steamworks {
         Optional<BlockPos> found = teleporter.findClosestPortalPosition(exit, toRealm, border);
         if (found.isPresent()) {
             PortalShapes.Rect r = PortalShapes.rect(dst, found.get(), portal);
-            if (r != null) return new Destination(dst, r.corner(), r.axis(), portal);
+            if (r != null) {
+                return new Destination(dst, r.corner(), r.axis(), portal);
+            }
         }
         Optional<BlockUtil.FoundRectangle> made = teleporter.createPortal(exit, rect.axis());
         return made.map(m -> new Destination(dst, m.minCorner, rect.axis(), portal)).orElse(null);

@@ -35,7 +35,8 @@ public final class PortalLinks {
      * one (kubejs/data/mintmachine/worldgen/density_function/sky_islands/site_distance.json).
      */
     static final ResourceLocation SKY_SITE_DISTANCE = ResourceLocation.parse("mintmachine:sky_islands/site_distance");
-    private static final int[][] SITE_NUDGES = {{0, 0}, {7, -5}, {-9, 6}, {12, 11}, {-14, -12}, {20, -3}, {-3, 21}, {26, 26}};
+    private static final int[][] SITE_NUDGES = {{0, 0}, {7, -5}, {-9, 6}, {12, 11}, {-14, -12}, {20, -3}, {-3, 21},
+            {26, 26}};
 
     static PortalLinkingStorage storage() {
         return Portals.PORTAL_LINKING_STORAGE;
@@ -44,7 +45,9 @@ public final class PortalLinks {
     /** Marks BBL Portals' pairing list for saving. */
     static void markDirty() {
         PortalLinkingStorage s = storage();
-        if (s != null) s.setDirty();
+        if (s != null) {
+            s.setDirty();
+        }
     }
 
     static ServerLevel level(ServerLevel from, ResourceLocation dim) {
@@ -54,12 +57,16 @@ public final class PortalLinks {
     /** The portal paired with this one, building and pairing it first if there is none; null if that can't be done. */
     public static Destination destination(ServerLevel level, PortalShapes.Rect rect) {
         Realm realm = rect.realm();
-        if (realm == null) return null;
+        if (realm == null) {
+            return null;
+        }
         Block portal = PortalShapes.block(Realm.PORTAL);
         ResourceLocation dim = level.dimension().location().equals(realm.dimension) ? Realm.HOME : realm.dimension;
         ServerLevel dst = level(level, dim);
         PortalLinkingStorage storage = storage();
-        if (dst == null || storage == null) return null;
+        if (dst == null || storage == null) {
+            return null;
+        }
         GlobalPos gp = storage.getDestination(rect.corner(), level.dimension());
         if (gp != null && gp.dimension().location().equals(dim)) {
             BlockPos p = gp.pos();
@@ -69,8 +76,12 @@ public final class PortalLinks {
                 return new Destination(dst, p, axis, portal);
             }
         }
-        BlockPos spot = dim.equals(Realm.SKY.dimension) ? skyArrival(dst, portal, rect.corner().getX(), rect.corner().getZ()) : null;
-        if (spot == null) spot = new BlockPos(rect.corner().getX(), arrivalY(dst, dim, rect.corner().getX(), rect.corner().getZ()), rect.corner().getZ());
+        BlockPos spot = dim.equals(Realm.SKY.dimension) ? skyArrival(dst, portal, rect.corner().getX(),
+                rect.corner().getZ()) : null;
+        if (spot == null) {
+            spot = new BlockPos(rect.corner().getX(), arrivalY(dst, dim, rect.corner().getX(), rect.corner().getZ()),
+                    rect.corner().getZ());
+        }
         PortalShapes.build(dst, realm, portal, spot, rect.axis());
         storage.createLink(rect.corner(), level.dimension(), spot, dst.dimension());
         storage.setDirty();
@@ -79,9 +90,13 @@ public final class PortalLinks {
 
     /** Where a new portal's floor goes in this dimension. */
     static int arrivalY(Level level, ResourceLocation dim, int x, int z) {
-        if (dim.equals(Realm.OCEAN.dimension)) return level.getSeaLevel();
+        if (dim.equals(Realm.OCEAN.dimension)) {
+            return level.getSeaLevel();
+        }
         int y = PortalShapes.surface(level, x, z);
-        if (dim.equals(Realm.SKY.dimension) && y <= level.getMinBuildHeight() + 1) return SKY_PAD_Y;
+        if (dim.equals(Realm.SKY.dimension) && y <= level.getMinBuildHeight() + 1) {
+            return SKY_PAD_Y;
+        }
         return y;
     }
 
@@ -108,13 +123,17 @@ public final class PortalLinks {
      */
     static int[] nearestSite(Level level, int x, int z) {
         DensityFunction fn = siteDistance(level);
-        if (fn == null) return null;
+        if (fn == null) {
+            return null;
+        }
         for (int[] nudge : SITE_NUDGES) {
             int qx = x + nudge[0], qz = z + nudge[1];
             double d0 = distance(fn, qx, qz), d1 = distance(fn, qx + 4, qz), d2 = distance(fn, qx, qz + 4);
             int sx = (int) Math.round(qx + (d0 * d0 - d1 * d1 + 16) / 8);
             int sz = (int) Math.round(qz + (d0 * d0 - d2 * d2 + 16) / 8);
-            if (distance(fn, sx, sz) < 1.5) return new int[] {sx, sz};
+            if (distance(fn, sx, sz) < 1.5) {
+                return new int[] {sx, sz};
+            }
         }
         return null;
     }
@@ -134,22 +153,31 @@ public final class PortalLinks {
         }
         int[] site = nearestSite(level, x, z);
         if (site == null) {
-            MintMachineRealms.LOG.info("{}open sky and no island sites found (is the new Sky Islands terrain installed?), so a pad at Y {}", where, SKY_PAD_Y);
+            MintMachineRealms.LOG.info(
+                    "{}open sky and no island sites found (is the new Sky Islands terrain installed?), so a pad at Y "
+                    + "{}", where, SKY_PAD_Y);
             return null;
         }
-        for (int ring = 0; ring <= 3; ring++)
-            for (int i = -ring; i <= ring; i++)
+        for (int ring = 0; ring <= 3; ring++) {
+            for (int i = -ring; i <= ring; i++) {
                 for (int j = -ring; j <= ring; j++) {
-                    if (Math.max(Math.abs(i), Math.abs(j)) != ring) continue;
+                    if (Math.max(Math.abs(i), Math.abs(j)) != ring) {
+                        continue;
+                    }
                     int cx = site[0] + i * 9, cz = site[1] + j * 9;
                     int cy = PortalShapes.surface(level, cx, cz);
                     if (cy > min && !PortalShapes.portalNear(level, portal, cx, cy, cz)) {
-                        MintMachineRealms.LOG.info("{}open sky, built on the nearest island at ({}, {}, {}), {} blocks away", where, cx, cy, cz,
+                        MintMachineRealms.LOG.info(
+                                "{}open sky, built on the nearest island at ({}, {}, {}), {} blocks away", where,
+                                cx, cy, cz,
                                 Math.round(Math.sqrt((double) (cx - x) * (cx - x) + (double) (cz - z) * (cz - z))));
                         return new BlockPos(cx, cy, cz);
                     }
                 }
-        MintMachineRealms.LOG.info("{}no free ground on the nearest island at ({}, {}), so a pad at Y {}", where, site[0], site[1], SKY_PAD_Y);
+            }
+        }
+        MintMachineRealms.LOG.info("{}no free ground on the nearest island at ({}, {}), so a pad at Y {}", where,
+                site[0], site[1], SKY_PAD_Y);
         return null;
     }
 }

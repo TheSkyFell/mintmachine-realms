@@ -18,6 +18,8 @@ import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
 public abstract class SuitAirMixin {
     @Inject(method = "onBreathe", at = @At("HEAD"), cancellable = true)
     private static void mintmachine_realms$backtankAir(LivingBreatheEvent event, CallbackInfo ci) {
-        if (BacktankAir.breathe(event)) ci.cancel();
+        if (BacktankAir.breathe(event)) {
+            ci.cancel();
+        }
     }
 }

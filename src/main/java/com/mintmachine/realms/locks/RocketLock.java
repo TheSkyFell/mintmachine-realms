@@ -33,28 +33,41 @@ public final class RocketLock {
     /** True if the launch may go on. */
     public static boolean allow(Object rocketEntity, Player pilot) {
         try {
-            if (!(rocketEntity instanceof Entity rocket) || !(rocket.level() instanceof ServerLevel level)) return true;
+            if (!(rocketEntity instanceof Entity rocket) || !(rocket.level() instanceof ServerLevel level)) {
+                return true;
+            }
             ResourceKey<Level> dimension = destination(rocketEntity);
             Optional<Lock> lock = DestinationLocks.lockFor(dimension);
-            if (lock.isEmpty()) return true;
+            if (lock.isEmpty()) {
+                return true;
+            }
 
             Set<ServerPlayer> aboard = new LinkedHashSet<>();
-            if (pilot instanceof ServerPlayer sp) aboard.add(sp);
+            if (pilot instanceof ServerPlayer sp) {
+                aboard.add(sp);
+            }
             aboard.addAll(level.getEntitiesOfClass(ServerPlayer.class, rocket.getBoundingBox()));
             List<ServerPlayer> missing = new ArrayList<>();
             for (ServerPlayer p : aboard) {
-                if (!DestinationLocks.has(p, lock.get())) missing.add(p);
+                if (!DestinationLocks.has(p, lock.get())) {
+                    missing.add(p);
+                }
             }
-            if (missing.isEmpty()) return true;
+            if (missing.isEmpty()) {
+                return true;
+            }
 
             List<Component> lines = new ArrayList<>();
-            lines.add(Component.translatableWithFallback("mintmachine_realms.lock.rocket_held", "Launch held:").withStyle(ChatFormatting.RED));
+            lines.add(Component.translatableWithFallback("mintmachine_realms.lock.rocket_held",
+                    "Launch held:").withStyle(ChatFormatting.RED));
             for (ServerPlayer p : missing) {
                 lines.add(Component.literal(" - ").append(p.getDisplayName()).append(": ")
                         .append(DestinationLocks.needs(lock.get())).withStyle(ChatFormatting.RED));
             }
             for (ServerPlayer p : aboard) {
-                for (Component line : lines) p.sendSystemMessage(line);
+                for (Component line : lines) {
+                    p.sendSystemMessage(line);
+                }
                 p.playNotifySound(SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 1, 1);
             }
             MintMachineRealms.LOG.info("[Realms] Rocket launch to {} held: {} without {}", lock.get().dimension(),
@@ -69,9 +82,13 @@ public final class RocketLock {
     @SuppressWarnings("unchecked")
     static ResourceKey<Level> destination(Object rocketEntity) throws ReflectiveOperationException {
         Object contraption = rocketEntity.getClass().getMethod("getContraption").invoke(rocketEntity);
-        if (contraption == null) return null;
+        if (contraption == null) {
+            return null;
+        }
         Object destination = contraption.getClass().getField("destination").get(contraption);
-        if (destination == null) return null;
+        if (destination == null) {
+            return null;
+        }
         return (ResourceKey<Level>) destination.getClass().getMethod("dimKey").invoke(destination);
     }
 }

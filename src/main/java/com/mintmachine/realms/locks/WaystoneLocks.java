@@ -43,8 +43,10 @@ public final class WaystoneLocks {
     /** The (empty) parameter of both entries. */
     public record LockParameter() {}
 
-    static final ResourceLocation REQUIREMENT = ResourceLocation.fromNamespaceAndPath(MintMachineRealms.MOD_ID, "destination_lock");
-    static final ResourceLocation CONDITION = ResourceLocation.fromNamespaceAndPath(MintMachineRealms.MOD_ID, "destination_locked");
+    static final ResourceLocation REQUIREMENT = ResourceLocation.fromNamespaceAndPath(MintMachineRealms.MOD_ID,
+            "destination_lock");
+    static final ResourceLocation CONDITION = ResourceLocation.fromNamespaceAndPath(MintMachineRealms.MOD_ID,
+            "destination_locked");
     private static final ThreadLocal<Lock> FOUND = new ThreadLocal<>();
     /** Warp plates ask every tick while someone stands on them: one action-bar line per player per 2 seconds. */
     private static final Map<UUID, Long> lastMessage = new ConcurrentHashMap<>();
@@ -88,9 +90,13 @@ public final class WaystoneLocks {
                 FOUND.remove();
                 try {
                     Entity entity = context.getEntity();
-                    if (!(entity instanceof Player player)) return false;
+                    if (!(entity instanceof Player player)) {
+                        return false;
+                    }
                     Optional<Lock> lock = DestinationLocks.lockFor(context.getTargetWaystone().getDimension());
-                    if (lock.isEmpty() || DestinationLocks.has(player, lock.get())) return false;
+                    if (lock.isEmpty() || DestinationLocks.has(player, lock.get())) {
+                        return false;
+                    }
                     FOUND.set(lock.get());
                     return true;
                 } catch (RuntimeException e) {
@@ -121,14 +127,18 @@ public final class WaystoneLocks {
             }
 
             @Override
-            public LockedRequirement apply(LockedRequirement requirement, WarpRequirementsContext context, LockParameter parameters) {
+            public LockedRequirement apply(LockedRequirement requirement, WarpRequirementsContext context,
+                    LockParameter parameters) {
                 Lock lock = FOUND.get();
                 FOUND.remove();
-                if (lock != null) requirement.lock = lock;
+                if (lock != null) {
+                    requirement.lock = lock;
+                }
                 return requirement;
             }
         });
-        MintMachineRealms.LOG.info("[Realms] Waystones destination lock registered (needs the warpRequirements line {} )",
+        MintMachineRealms.LOG.info(
+                "[Realms] Waystones destination lock registered (needs the warpRequirements line {} )",
                 "\"[mintmachine_realms:destination_locked] mintmachine_realms:destination_lock()\"");
     }
 
@@ -138,7 +148,9 @@ public final class WaystoneLocks {
 
         @Override
         public boolean canAfford(Player player) {
-            if (lock == null) return true;
+            if (lock == null) {
+                return true;
+            }
             if (player instanceof ServerPlayer sp) {
                 long now = System.currentTimeMillis();
                 Long last = lastMessage.get(sp.getUUID());
@@ -158,7 +170,9 @@ public final class WaystoneLocks {
 
         @Override
         public void appendHoverText(Player player, List<Component> tooltip) {
-            if (lock != null) tooltip.add(DestinationLocks.needs(lock).withStyle(ChatFormatting.RED));
+            if (lock != null) {
+                tooltip.add(DestinationLocks.needs(lock).withStyle(ChatFormatting.RED));
+            }
         }
 
         @Override

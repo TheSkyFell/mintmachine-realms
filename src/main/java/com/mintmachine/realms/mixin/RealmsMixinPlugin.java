@@ -12,7 +12,10 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 import net.neoforged.fml.loading.LoadingModList;
 
-/** The Northstar hooks only with Northstar (and Create) installed; counts whether they landed (their injectors are optional). */
+/**
+ * The Northstar hooks only with Northstar (and Create) installed; counts whether they landed (their injectors are
+ * optional).
+ */
 public final class RealmsMixinPlugin implements IMixinConfigPlugin {
     static volatile int rocketHooks;
     static volatile int airHooks;
@@ -33,29 +36,58 @@ public final class RealmsMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if (mixinClassName.endsWith("RocketLaunchMixin")) return loaded("northstar");
-        if (mixinClassName.endsWith("SuitAirMixin")) return loaded("northstar") && loaded("create");
+        if (mixinClassName.endsWith("RocketLaunchMixin")) {
+            return loaded("northstar");
+        }
+        if (mixinClassName.endsWith("SuitAirMixin")) {
+            return loaded("northstar") && loaded("create");
+        }
         return true;
     }
 
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
         boolean rocket = mixinClassName.endsWith("RocketLaunchMixin");
-        if (!rocket && !mixinClassName.endsWith("SuitAirMixin")) return;
+        if (!rocket && !mixinClassName.endsWith("SuitAirMixin")) {
+            return;
+        }
         int calls = 0;
         for (MethodNode m : targetClass.methods) {
-            if (m.name.contains("mintmachine_realms$")) continue;
+            if (m.name.contains("mintmachine_realms$")) {
+                continue;
+            }
             for (AbstractInsnNode insn : m.instructions) {
-                if (insn instanceof MethodInsnNode call && call.name.contains("mintmachine_realms$")) calls++;
+                if (insn instanceof MethodInsnNode call && call.name.contains("mintmachine_realms$")) {
+                    calls++;
+                }
             }
         }
-        if (rocket) rocketHooks += calls;
-        else airHooks += calls;
+        if (rocket) {
+            rocketHooks += calls;
+        } else {
+            airHooks += calls;
+        }
     }
 
-    @Override public void onLoad(String mixinPackage) {}
-    @Override public String getRefMapperConfig() { return null; }
-    @Override public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {}
-    @Override public List<String> getMixins() { return null; }
-    @Override public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
+    @Override
+    public void onLoad(String mixinPackage) {
+    }
+
+    @Override
+    public String getRefMapperConfig() {
+        return null;
+    }
+
+    @Override
+    public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {
+    }
+
+    @Override
+    public List<String> getMixins() {
+        return null;
+    }
+
+    @Override
+    public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName,
+            IMixinInfo mixinInfo) {}
 }

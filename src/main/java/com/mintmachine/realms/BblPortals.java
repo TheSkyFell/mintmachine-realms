@@ -21,7 +21,8 @@ final class BblPortals {
     static void register() {
         for (Realm realm : Realm.values()) {
             if (!BuiltInRegistries.BLOCK.containsKey(realm.frame) || !BuiltInRegistries.ITEM.containsKey(realm.key)) {
-                MintMachineRealms.LOG.error("[Realms] {} portal not made: its frame {} or key {} is not registered", realm.displayName, realm.frame, realm.key);
+                MintMachineRealms.LOG.error("[Realms] {} portal not made: its frame {} or key {} is not registered",
+                        realm.displayName, realm.frame, realm.key);
                 continue;
             }
             CustomPortalBuilder.beginPortal()
@@ -33,7 +34,8 @@ final class BblPortals {
                     .registerBeforeTPEvent(entity -> before(entity, realm))
                     .registerPostTPEvent(entity -> after(entity, realm))
                     .registerPortal();
-            MintMachineRealms.LOG.info("[Realms] {} portal: {} frame, lit with {}", realm.displayName, realm.frame, realm.key);
+            MintMachineRealms.LOG.info("[Realms] {} portal: {} frame, lit with {}", realm.displayName, realm.frame,
+                    realm.key);
         }
     }
 
@@ -43,11 +45,17 @@ final class BblPortals {
      */
     static ShouldTeleport before(Entity entity, Realm realm) {
         try {
-            if (!(entity.level() instanceof ServerLevel level)) return ShouldTeleport.CONTINUE_TP;
+            if (!(entity.level() instanceof ServerLevel level)) {
+                return ShouldTeleport.CONTINUE_TP;
+            }
             PortalShapes.Rect rect = PortalShapes.rectNear(entity, PortalShapes.block(Realm.PORTAL));
-            if (rect == null || rect.realm() != realm) return ShouldTeleport.CONTINUE_TP; // not one we recognise
+            if (rect == null || rect.realm() != realm) {
+                return ShouldTeleport.CONTINUE_TP; // not one we recognise
+            }
             Destination d = PortalLinks.destination(level, rect);
-            if (d != null && entity instanceof Player player && Realm.ofDimension(level) == null) ReturnPoint.remember(player, level, rect);
+            if (d != null && entity instanceof Player player && Realm.ofDimension(level) == null) {
+                ReturnPoint.remember(player, level, rect);
+            }
         } catch (RuntimeException e) {
             MintMachineRealms.LOG.error("[Realms] {} portal", realm.displayName, e);
         }
@@ -58,10 +66,15 @@ final class BblPortals {
         try {
             PortalLinks.markDirty();
             entity.resetFallDistance();
-            if (!(entity instanceof Player player)) return;
+            if (!(entity instanceof Player player)) {
+                return;
+            }
             Realm here = Realm.ofDimension(entity.level());
-            if (here != null) player.displayClientMessage(Component.literal("Welcome to " + here.displayName
-                    + ". Walk back through the portal, or use a Homeward Compass, to go home.").withStyle(ChatFormatting.GOLD), true);
+            if (here != null) {
+                player.displayClientMessage(Component.literal("Welcome to " + here.displayName
+                    + ". Walk back through the portal, or use a Homeward Compass, to go home.")
+                    .withStyle(ChatFormatting.GOLD), true);
+            }
         } catch (RuntimeException e) {
             MintMachineRealms.LOG.error("[Realms] {} portal", realm.displayName, e);
         }

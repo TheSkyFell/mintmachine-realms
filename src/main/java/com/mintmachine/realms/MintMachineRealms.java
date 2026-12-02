@@ -32,8 +32,8 @@ import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
  * Destination locks (1.1.0): an advancement a player needs before a Northstar rocket or a Waystones teleport takes them
  * to a dimension ({@link DestinationLocks}, config/mintmachine_realms/destination_locks.json).
  * <p>
- * Backtank air (1.2.0): a sealed Northstar suit whose own oxygen is used up breathes from a Create backtank, worn on the
- * chest or in a Curios slot ({@link com.mintmachine.realms.air.BacktankAir}).
+ * Backtank air (1.2.0): a sealed Northstar suit whose own oxygen is used up breathes from a Create backtank, worn on
+ * the chest or in a Curios slot ({@link com.mintmachine.realms.air.BacktankAir}).
  */
 @Mod(MintMachineRealms.MOD_ID)
 public final class MintMachineRealms {
@@ -42,20 +42,35 @@ public final class MintMachineRealms {
 
     public MintMachineRealms(IEventBus modBus) {
         modBus.addListener(FMLCommonSetupEvent.class, e -> e.enqueueWork(() -> {
-            if (ModList.get().isLoaded("portals")) BblPortals.register();
-            else LOG.warn("[Realms] BBL Portals is not installed: the Ocean and Sky portals will not work");
-            if (ModList.get().isLoaded("aeroportals")) ShipPortals.register();
+            if (ModList.get().isLoaded("portals")) {
+                BblPortals.register();
+            } else {
+                LOG.warn("[Realms] BBL Portals is not installed: the Ocean and Sky portals will not work");
+            }
+            if (ModList.get().isLoaded("aeroportals")) {
+                ShipPortals.register();
+            }
             DestinationLocks.load();
-            if (ModList.get().isLoaded("waystones")) WaystoneLocks.register();
-            if (ModList.get().isLoaded("northstar")) checkRocketHook();
-            if (spaceAir()) checkAirHook();
+            if (ModList.get().isLoaded("waystones")) {
+                WaystoneLocks.register();
+            }
+            if (ModList.get().isLoaded("northstar")) {
+                checkRocketHook();
+            }
+            if (spaceAir()) {
+                checkAirHook();
+            }
         }));
-        if (spaceAir() && FMLEnvironment.dist == Dist.CLIENT) com.mintmachine.realms.air.client.BacktankAirOverlay.init(modBus);
+        if (spaceAir() && FMLEnvironment.dist == Dist.CLIENT) {
+            com.mintmachine.realms.air.client.BacktankAirOverlay.init(modBus);
+        }
         NeoForge.EVENT_BUS.addListener(ServerAboutToStartEvent.class, e -> DestinationLocks.load());
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickItem.class, HomewardCompass::onRightClick);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.Clone.class, ReturnPoint::onClone);
         NeoForge.EVENT_BUS.addListener(FinalizeSpawnEvent.class, Deeplings::onFinalizeSpawn);
-        if (ModList.get().isLoaded("create_dimension")) NeoForge.EVENT_BUS.addListener(EntityTravelToDimensionEvent.class, MintMachineRealms::onTravel);
+        if (ModList.get().isLoaded("create_dimension")) {
+            NeoForge.EVENT_BUS.addListener(EntityTravelToDimensionEvent.class, MintMachineRealms::onTravel);
+        }
     }
 
     /**
@@ -66,10 +81,17 @@ public final class MintMachineRealms {
      */
     private static void onTravel(EntityTravelToDimensionEvent event) {
         try {
-            if (!(event.getEntity() instanceof Player player) || !(player.level() instanceof ServerLevel level)) return;
-            if (!event.getDimension().location().equals(Realm.STEAMWORKS) || level.dimension().location().equals(Realm.STEAMWORKS)) return;
+            if (!(event.getEntity() instanceof Player player) || !(player.level() instanceof ServerLevel level)) {
+                return;
+            }
+            if (!event.getDimension().location().equals(Realm.STEAMWORKS) || level.dimension().location()
+                    .equals(Realm.STEAMWORKS)) {
+                return;
+            }
             PortalShapes.Rect rect = PortalShapes.rectNear(player, PortalShapes.block(Realm.STEAMWORKS_PORTAL));
-            if (rect != null) ReturnPoint.remember(player, level, rect);
+            if (rect != null) {
+                ReturnPoint.remember(player, level, rect);
+            }
         } catch (RuntimeException e) {
             LOG.error("[Realms] Steamworks Realm return point", e);
         }
@@ -82,24 +104,34 @@ public final class MintMachineRealms {
     /** Northstar's oxygen class is loaded while its event handlers register, before setup, so the mixin has run. */
     private static void checkAirHook() {
         try {
-            Class.forName("com.lightning.northstar.world.oxygen.NorthstarOxygen", false, MintMachineRealms.class.getClassLoader());
+            Class.forName("com.lightning.northstar.world.oxygen.NorthstarOxygen", false,
+                    MintMachineRealms.class.getClassLoader());
         } catch (ClassNotFoundException | LinkageError e) {
             LOG.error("[Realms] Northstar's oxygen class not found: space suits don't use backtank air", e);
             return;
         }
-        if (RealmsMixinPlugin.airHooks() > 0) LOG.info("[Realms] Backtank air for space suits in place");
-        else LOG.error("[Realms] Backtank air hook did not land (NorthstarOxygen.onBreathe changed?): space suits don't use backtank air");
+        if (RealmsMixinPlugin.airHooks() > 0) {
+            LOG.info("[Realms] Backtank air for space suits in place");
+        } else {
+            LOG.error("[Realms] Backtank air hook did not land (NorthstarOxygen.onBreathe changed?): space suits "
+                    + "don't use backtank air");
+        }
     }
 
     /** The rocket hook's mixin applies when Northstar's rocket class loads; load it now to see whether it landed. */
     private static void checkRocketHook() {
         try {
-            Class.forName("com.lightning.northstar.contraption.rocket.RocketContraptionEntity", false, MintMachineRealms.class.getClassLoader());
+            Class.forName("com.lightning.northstar.contraption.rocket.RocketContraptionEntity", false,
+                    MintMachineRealms.class.getClassLoader());
         } catch (ClassNotFoundException | LinkageError e) {
             LOG.error("[Realms] Northstar's rocket class not found: rockets are not locked", e);
             return;
         }
-        if (RealmsMixinPlugin.rocketHooks() > 0) LOG.info("[Realms] Rocket destination lock in place");
-        else LOG.error("[Realms] Rocket destination lock did not land (RocketContraptionEntity.control changed?): rockets are not locked");
+        if (RealmsMixinPlugin.rocketHooks() > 0) {
+            LOG.info("[Realms] Rocket destination lock in place");
+        } else {
+            LOG.error("[Realms] Rocket destination lock did not land (RocketContraptionEntity.control changed?): "
+                    + "rockets are not locked");
+        }
     }
 }
