@@ -24,8 +24,11 @@ public abstract class RocketLaunchMixin {
     @Shadow
     private boolean hadSpaceDown;
 
-    @Inject(method = "control", at = @At(value = "INVOKE", target = "Lcom/lightning/northstar/contraption/rocket/RocketContraptionEntity;mountPassengers()V"), cancellable = true)
-    private void mintmachine_realms$destinationLock(BlockPos controlsLocalPos, Collection<Integer> heldControls, Player player, CallbackInfoReturnable<Boolean> cir) {
+    @Inject(method = "control", at = @At(value = "INVOKE",
+            target = "Lcom/lightning/northstar/contraption/rocket/RocketContraptionEntity;mountPassengers()V"),
+            cancellable = true)
+    private void mintmachine_realms$destinationLock(BlockPos controlsLocalPos, Collection<Integer> heldControls,
+            Player player, CallbackInfoReturnable<Boolean> cir) {
         if (!RocketLock.allow(this, player)) {
             hadSpaceDown = true;
             cir.setReturnValue(true);

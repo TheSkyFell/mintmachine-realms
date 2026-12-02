@@ -42,24 +42,38 @@ final class ShipRiders {
     private static final Map<UUID, Pending> PENDING = new LinkedHashMap<>();
 
     static void register() {
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, false, EntityTravelToDimensionEvent.class, ShipRiders::onTravel);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, false, EntityTravelToDimensionEvent.class,
+                ShipRiders::onTravel);
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, ShipRiders::onTickEnd);
     }
 
     private static void onTravel(EntityTravelToDimensionEvent event) {
         try {
-            if (!(event.getEntity() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel level)) return;
-            if (TransferTravelScope.isAllowed(player)) return; // AeroPortals carrying its riders
+            if (!(event.getEntity() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel level)) {
+                return;
+            }
+            if (TransferTravelScope.isAllowed(player)) {
+                return; // AeroPortals carrying its riders
+            }
             SubLevel on = Sable.HELPER.getTrackingSubLevel(player);
-            if (!(on instanceof ServerSubLevel sub) || sub.isRemoved()) return;
+            if (!(on instanceof ServerSubLevel sub) || sub.isRemoved()) {
+                return;
+            }
             for (ShipPortals type : ShipPortals.REGISTERED) {
                 PortalShapes.Rect rect = PortalShapes.rectNear(player, type.portal());
-                if (rect == null) continue;
-                if (type.portal() == PortalShapes.block(Realm.PORTAL) && rect.realm() == null) continue; // another BBL portal
-                if (!AabbUtil.worldAabb(sub).inflate(REACH).intersects(opening(rect))) continue;
+                if (rect == null) {
+                    continue;
+                }
+                if (type.portal() == PortalShapes.block(Realm.PORTAL) && rect.realm() == null) {
+                    continue; // another BBL portal
+                }
+                if (!AabbUtil.worldAabb(sub).inflate(REACH).intersects(opening(rect))) {
+                    continue;
+                }
                 event.setCanceled(true);
                 player.setPortalCooldown();
-                PENDING.putIfAbsent(sub.getUniqueId(), new Pending(level, sub, rect.corner(), type, player.getGameProfile().getName()));
+                PENDING.putIfAbsent(sub.getUniqueId(), new Pending(level, sub, rect.corner(), type,
+                        player.getGameProfile().getName()));
                 return;
             }
         } catch (RuntimeException e) {
@@ -69,21 +83,30 @@ final class ShipRiders {
 
     private static AABB opening(PortalShapes.Rect r) {
         BlockPos c = r.corner();
-        return r.axis() == Direction.Axis.X ? new AABB(c.getX(), c.getY(), c.getZ(), c.getX() + r.w(), c.getY() + r.h(), c.getZ() + 1)
-                : new AABB(c.getX(), c.getY(), c.getZ(), c.getX() + 1, c.getY() + r.h(), c.getZ() + r.w());
+        if (r.axis() == Direction.Axis.X) {
+            return new AABB(c.getX(), c.getY(), c.getZ(), c.getX() + r.w(), c.getY() + r.h(), c.getZ() + 1);
+        }
+        return new AABB(c.getX(), c.getY(), c.getZ(), c.getX() + 1, c.getY() + r.h(), c.getZ() + r.w());
     }
 
     private static void onTickEnd(ServerTickEvent.Post event) {
-        if (PENDING.isEmpty()) return;
+        if (PENDING.isEmpty()) {
+            return;
+        }
         Pending[] todo = PENDING.values().toArray(new Pending[0]);
         PENDING.clear();
         for (Pending p : todo) {
-            if (p.sub().isRemoved()) continue; // AeroPortals took it already
+            if (p.sub().isRemoved()) {
+                continue; // AeroPortals took it already
+            }
             try {
                 PortalDestination d = p.type().resolve(p.level(), p.sub(), p.portal());
                 boolean moved = d != null && PortalTeleport.dispatchResult(p.level(), p.sub(), d);
-                MintMachineRealms.LOG.info("[Realms] {} reached the {} portal at {} before their ship: {}", p.player(), p.type().id(), p.portal(),
-                        moved ? "ship sent through with everyone on it" : "the ship couldn't go (see AeroPortals' message), so nobody went");
+                String outcome = moved
+                        ? "ship sent through with everyone on it"
+                        : "the ship couldn't go (see AeroPortals' message), so nobody went";
+                MintMachineRealms.LOG.info("[Realms] {} reached the {} portal at {} before their ship: {}", p.player(),
+                        p.type().id(), p.portal(), outcome);
             } catch (RuntimeException e) {
                 MintMachineRealms.LOG.error("[Realms] sending a ship through the portal at {}", p.portal(), e);
             }

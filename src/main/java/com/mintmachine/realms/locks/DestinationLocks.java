@@ -18,6 +18,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mintmachine.realms.MintMachineRealms;
 import com.mintmachine.realms.locks.LockRules.Lock;
+import com.mintmachine.realms.locks.client.ClientLocks;
 
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.network.chat.Component;
@@ -64,7 +65,9 @@ public final class DestinationLocks {
             }
             List<String> errors = new ArrayList<>();
             Map<String, Lock> all = LockRules.parse(root, errors);
-            for (String e : errors) MintMachineRealms.LOG.warn("[Realms] destination_locks.json: {}", e);
+            for (String e : errors) {
+                MintMachineRealms.LOG.warn("[Realms] destination_locks.json: {}", e);
+            }
             locks = Map.copyOf(LockRules.present(all, ns -> ModList.get().isLoaded(ns)));
             MintMachineRealms.LOG.info("[Realms] Destination locks: {} of {} entries in use", locks.size(), all.size());
         } catch (Exception e) {
@@ -89,7 +92,9 @@ public final class DestinationLocks {
     }
 
     public static boolean has(Player player, Lock lock) {
-        if (exempt(player)) return true;
+        if (exempt(player)) {
+            return true;
+        }
         ResourceLocation id = ResourceLocation.parse(lock.advancement());
         if (player instanceof ServerPlayer sp) {
             AdvancementHolder holder = sp.server.getAdvancements().get(id);
@@ -97,14 +102,17 @@ public final class DestinationLocks {
                 // The advancement doesn't exist (a data pack is missing): don't lock anyone out
                 synchronized (warnedMissing) {
                     if (warnedMissing.add(lock.advancement())) {
-                        MintMachineRealms.LOG.warn("[Realms] Advancement {} (lock on {}) doesn't exist: not locking", id, lock.dimension());
+                        MintMachineRealms.LOG.warn("[Realms] Advancement {} (lock on {}) doesn't exist: not locking",
+                                id, lock.dimension());
                     }
                 }
                 return true;
             }
             return sp.getAdvancements().getOrStartProgress(holder).isDone();
         }
-        if (player.level().isClientSide()) return com.mintmachine.realms.locks.client.ClientLocks.has(id);
+        if (player.level().isClientSide()) {
+            return ClientLocks.has(id);
+        }
         return true;
     }
 

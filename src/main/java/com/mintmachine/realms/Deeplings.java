@@ -1,9 +1,12 @@
 package com.mintmachine.realms;
 
+import java.util.Arrays;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.MobSpawnType;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 
@@ -18,20 +21,35 @@ import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 final class Deeplings {
     private Deeplings() {}
 
-    static final Set<String> MOBS = Set.of("cataclysm:deepling", "cataclysm:deepling_angler", "cataclysm:deepling_brute",
-            "cataclysm:deepling_priest", "cataclysm:deepling_warlock", "cataclysm:coral_golem");
-    static final Set<String> ADDED_BIOMES = Set.of("minecraft:frozen_ocean", "minecraft:cold_ocean", "minecraft:ocean",
-            "minecraft:lukewarm_ocean", "minecraft:warm_ocean");
+    static final Set<ResourceLocation> MOBS = ids("cataclysm:deepling", "cataclysm:deepling_angler",
+            "cataclysm:deepling_brute", "cataclysm:deepling_priest", "cataclysm:deepling_warlock",
+            "cataclysm:coral_golem");
+    static final Set<ResourceLocation> ADDED_BIOMES = ids("minecraft:frozen_ocean", "minecraft:cold_ocean",
+            "minecraft:ocean", "minecraft:lukewarm_ocean", "minecraft:warm_ocean");
+
+    private static Set<ResourceLocation> ids(String... ids) {
+        return Arrays.stream(ids).map(ResourceLocation::parse).collect(Collectors.toUnmodifiableSet());
+    }
 
     static void onFinalizeSpawn(FinalizeSpawnEvent event) {
         MobSpawnType type = event.getSpawnType();
-        if (type != MobSpawnType.NATURAL && type != MobSpawnType.CHUNK_GENERATION) return;
-        if (!MOBS.contains(BuiltInRegistries.ENTITY_TYPE.getKey(event.getEntity().getType()).toString())) return;
-        if (event.getLevel().getLevel().dimension().location().equals(Realm.OCEAN.dimension)) return;
+        if (type != MobSpawnType.NATURAL && type != MobSpawnType.CHUNK_GENERATION) {
+            return;
+        }
+        if (!MOBS.contains(BuiltInRegistries.ENTITY_TYPE.getKey(event.getEntity().getType()))) {
+            return;
+        }
+        if (event.getLevel().getLevel().dimension().location().equals(Realm.OCEAN.dimension)) {
+            return;
+        }
         // The spawn's own level (a world-gen region while chunks generate), so the chunk needn't be loaded
         BlockPos pos = BlockPos.containing(event.getX(), event.getY(), event.getZ());
-        boolean added = event.getLevel().getBiome(pos).unwrapKey().map(k -> ADDED_BIOMES.contains(k.location().toString())).orElse(false);
-        if (!added) return;
+        boolean added = event.getLevel().getBiome(pos).unwrapKey()
+                .map(k -> ADDED_BIOMES.contains(k.location()))
+                .orElse(false);
+        if (!added) {
+            return;
+        }
         event.setSpawnCancelled(true);
         event.setCanceled(true);
     }

@@ -19,11 +19,16 @@ public final class ClientLocks {
 
     public static boolean has(ResourceLocation id) {
         ClientPacketListener connection = Minecraft.getInstance().getConnection();
-        if (connection == null) return false;
+        if (connection == null) {
+            return false;
+        }
         ClientAdvancements advancements = connection.getAdvancements();
         AdvancementHolder holder = advancements.get(id);
-        if (holder == null) return false;
-        AdvancementProgress progress = ((ClientAdvancementsAccessor) advancements).mintmachine_realms$progress().get(holder);
+        if (holder == null) {
+            return false;
+        }
+        AdvancementProgress progress = ((ClientAdvancementsAccessor) advancements).mintmachine_realms$progress()
+                .get(holder);
         return progress != null && progress.isDone();
     }
 }

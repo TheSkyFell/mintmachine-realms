@@ -23,10 +23,15 @@ public final class ReturnPoint {
 
     public static void remember(Player player, Level level, PortalShapes.Rect rect) {
         double yaw = Math.toRadians(player.getYRot());
-        double fx = -Math.sin(yaw), fz = Math.cos(yaw);
-        double x = rect.corner().getX() + 0.5, z = rect.corner().getZ() + 0.5;
-        if (rect.axis() == Direction.Axis.X) z -= (fz >= 0 ? 1 : -1) * 1.5;
-        else x -= (fx >= 0 ? 1 : -1) * 1.5;
+        double fx = -Math.sin(yaw);
+        double fz = Math.cos(yaw);
+        double x = rect.corner().getX() + 0.5;
+        double z = rect.corner().getZ() + 0.5;
+        if (rect.axis() == Direction.Axis.X) {
+            z -= (fz >= 0 ? 1 : -1) * 1.5;
+        } else {
+            x -= (fx >= 0 ? 1 : -1) * 1.5;
+        }
         CompoundTag t = new CompoundTag();
         t.putString("dim", level.dimension().location().toString());
         t.putDouble("x", x);
@@ -43,7 +48,8 @@ public final class ReturnPoint {
         }
         CompoundTag kjs = kubeJsData(player);
         if (kjs != null && kjs.contains("mmp_dim")) {
-            return new Point(kjs.getString("mmp_dim"), kjs.getDouble("mmp_x"), kjs.getDouble("mmp_y"), kjs.getDouble("mmp_z"));
+            return new Point(kjs.getString("mmp_dim"), kjs.getDouble("mmp_x"), kjs.getDouble("mmp_y"),
+                    kjs.getDouble("mmp_z"));
         }
         return null;
     }
@@ -59,6 +65,8 @@ public final class ReturnPoint {
 
     static void onClone(PlayerEvent.Clone event) {
         CompoundTag old = event.getOriginal().getPersistentData();
-        if (old.contains(KEY)) event.getEntity().getPersistentData().put(KEY, old.getCompound(KEY).copy());
+        if (old.contains(KEY)) {
+            event.getEntity().getPersistentData().put(KEY, old.getCompound(KEY).copy());
+        }
     }
 }

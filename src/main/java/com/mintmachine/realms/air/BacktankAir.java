@@ -27,8 +27,10 @@ import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
  * refill at a base.
  */
 public final class BacktankAir {
-    static final TagKey<Item> SEALING = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("northstar", "oxygen_sealing"));
-    static final TagKey<Item> SOURCES = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("northstar", "oxygen_sources"));
+    static final TagKey<Item> SEALING = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath("northstar", "oxygen_sealing"));
+    static final TagKey<Item> SOURCES = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath("northstar", "oxygen_sources"));
 
     private static volatile boolean off;
 
@@ -39,13 +41,19 @@ public final class BacktankAir {
      * handler is then skipped (it would otherwise hurt them for having no oxygen).
      */
     public static boolean breathe(LivingBreatheEvent event) {
-        if (off || !(event.getEntity() instanceof Player player)) return false;
+        if (off || !(event.getEntity() instanceof Player player)) {
+            return false;
+        }
         try {
             List<ItemStack> tanks = inUse(player);
-            if (tanks.isEmpty()) return false;
+            if (tanks.isEmpty()) {
+                return false;
+            }
             event.setCanBreathe(true);
             Level level = player.level();
-            if (!level.isClientSide && level.getGameTime() % 20 == 0) BacktankUtil.consumeAir(player, tanks.get(0), 1);
+            if (!level.isClientSide && level.getGameTime() % 20 == 0) {
+                BacktankUtil.consumeAir(player, tanks.get(0), 1);
+            }
             return true;
         } catch (RuntimeException | LinkageError e) {
             off = true;
@@ -56,20 +64,34 @@ public final class BacktankAir {
 
     /** The backtanks the player is breathing from right now: empty whenever Northstar's own rules decide. */
     public static List<ItemStack> inUse(Player player) {
-        if (player.isCreative() || player.isSpectator()) return List.of();
+        if (player.isCreative() || player.isSpectator()) {
+            return List.of();
+        }
         Level level = player.level();
-        if (NorthstarOxygen.hasOxygen(level, player.getEyePosition())) return List.of();
+        if (NorthstarOxygen.hasOxygen(level, player.getEyePosition())) {
+            return List.of();
+        }
         ItemStack source = sealedSource(player);
-        if (source == null) return List.of();
-        if (!source.isEmpty() && NorthstarOxygen.depleteOxygen(level, source, false)) return List.of();
+        if (source == null) {
+            return List.of();
+        }
+        if (!source.isEmpty() && NorthstarOxygen.depleteOxygen(level, source, false)) {
+            return List.of();
+        }
         return BacktankUtil.getAllWithAir(player);
     }
 
     /** Backtank air that would keep the player breathing here: airless place, sealed armour (for the HUD). */
     public static List<ItemStack> reserve(Player player) {
-        if (off || player.isCreative() || player.isSpectator()) return List.of();
-        if (NorthstarOxygen.hasOxygen(player.level(), player.getEyePosition())) return List.of();
-        if (sealedSource(player) == null) return List.of();
+        if (off || player.isCreative() || player.isSpectator()) {
+            return List.of();
+        }
+        if (NorthstarOxygen.hasOxygen(player.level(), player.getEyePosition())) {
+            return List.of();
+        }
+        if (sealedSource(player) == null) {
+            return List.of();
+        }
         return BacktankUtil.getAllWithAir(player);
     }
 
@@ -77,8 +99,12 @@ public final class BacktankAir {
     static ItemStack sealedSource(Player player) {
         ItemStack source = ItemStack.EMPTY;
         for (ItemStack armor : player.getArmorSlots()) {
-            if (armor.isEmpty() || !armor.is(SEALING)) return null;
-            if (armor.is(SOURCES)) source = armor;
+            if (armor.isEmpty() || !armor.is(SEALING)) {
+                return null;
+            }
+            if (armor.is(SOURCES)) {
+                source = armor;
+            }
         }
         return source;
     }

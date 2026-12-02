@@ -27,25 +27,36 @@ public final class BacktankAirOverlay implements LayeredDraw.Layer {
     private boolean off;
 
     public static void init(IEventBus modBus) {
-        modBus.addListener(RegisterGuiLayersEvent.class, e -> e.registerAbove(VanillaGuiLayers.AIR_LEVEL,
-                ResourceLocation.fromNamespaceAndPath(MintMachineRealms.MOD_ID, "backtank_air"), new BacktankAirOverlay()));
+        modBus.addListener(RegisterGuiLayersEvent.class, BacktankAirOverlay::registerLayer);
+    }
+
+    private static void registerLayer(RegisterGuiLayersEvent event) {
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(MintMachineRealms.MOD_ID, "backtank_air");
+        event.registerAbove(VanillaGuiLayers.AIR_LEVEL, id, new BacktankAirOverlay());
     }
 
     @Override
     public void render(GuiGraphics graphics, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (off || mc.options.hideGui || player == null) return;
+        if (off || mc.options.hideGui || player == null) {
+            return;
+        }
         try {
             List<ItemStack> tanks = BacktankAir.reserve(player);
-            if (tanks.isEmpty()) return;
+            if (tanks.isEmpty()) {
+                return;
+            }
             int air = 0;
-            for (ItemStack tank : tanks) air += BacktankUtil.getAir(tank);
+            for (ItemStack tank : tanks) {
+                air += BacktankUtil.getAir(tank);
+            }
             int x = graphics.guiWidth() / 2 + 95;
             int y = graphics.guiHeight() - (NorthstarOxygen.getOxygenTank(player).isEmpty() ? 40 : 58);
             int color = air <= 60 && air % 2 == 0 ? 0xFFFF5555 : 0xFFFFFFFF;
             graphics.renderItem(tanks.get(0), x, y);
-            graphics.drawString(mc.font, StringUtil.formatTickDuration(Math.max(0, air - 1) * 20, 20f), x + 18, y + 5, color);
+            String time = StringUtil.formatTickDuration(Math.max(0, air - 1) * 20, 20f);
+            graphics.drawString(mc.font, time, x + 18, y + 5, color);
         } catch (RuntimeException | LinkageError e) {
             off = true;
             MintMachineRealms.LOG.error("[Realms] Backtank air display switched off after an error", e);

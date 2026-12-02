@@ -38,7 +38,9 @@ public final class LockRules {
         }
         for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("locks").entrySet()) {
             String dim = e.getKey();
-            if (dim.startsWith("_")) continue;
+            if (dim.startsWith("_")) {
+                continue;
+            }
             if (!validId(dim)) {
                 errors.add("not a dimension id: " + dim);
                 continue;
@@ -50,8 +52,12 @@ public final class LockRules {
                 adv = v.getAsString();
             } else if (v.isJsonObject()) {
                 JsonObject o = v.getAsJsonObject();
-                if (o.has("advancement")) adv = o.get("advancement").getAsString();
-                if (o.has("label")) label = o.get("label").getAsString();
+                if (o.has("advancement")) {
+                    adv = o.get("advancement").getAsString();
+                }
+                if (o.has("label")) {
+                    label = o.get("label").getAsString();
+                }
             }
             if (!validId(adv)) {
                 errors.add(dim + ": not an advancement id: " + adv);
@@ -69,7 +75,9 @@ public final class LockRules {
     public static Map<String, Lock> present(Map<String, Lock> locks, Predicate<String> modLoaded) {
         Map<String, Lock> out = new LinkedHashMap<>();
         for (Lock l : locks.values()) {
-            if (loaded(l.dimension(), modLoaded) && loaded(l.advancement(), modLoaded)) out.put(l.dimension(), l);
+            if (loaded(l.dimension(), modLoaded) && loaded(l.advancement(), modLoaded)) {
+                out.put(l.dimension(), l);
+            }
         }
         return out;
     }
@@ -82,13 +90,15 @@ public final class LockRules {
     /** The table written on first use (owner, 12-01: "refer to our conversation on advancements"). */
     public static JsonObject defaults() {
         JsonObject root = new JsonObject();
-        root.addProperty("_about", "Which advancement a player needs before a Northstar rocket or any Waystones teleport "
-                + "(waystone, sharestone, warp plate, scroll, feather) takes them to a dimension. Key: dimension id. Value: "
-                + "an advancement id, or {\"advancement\": id, \"label\": name shown in messages}. Rockets check the pilot "
-                + "and every player inside the rocket. Waystones only does it with the line "
-                + "\"[mintmachine_realms:destination_locked] mintmachine_realms:destination_lock()\" in warpRequirements "
-                + "(config/waystones-common.toml). Players in creative are never stopped. Entries for mods that aren't "
-                + "installed are skipped. Keep the client and server copies the same.");
+        root.addProperty("_about",
+                "Which advancement a player needs before a Northstar rocket or any Waystones teleport (waystone, "
+                        + "sharestone, warp plate, scroll, feather) takes them to a dimension. Key: dimension id. "
+                        + "Value: an advancement id, or {\"advancement\": id, \"label\": name shown in messages}. "
+                        + "Rockets check the pilot and every player inside the rocket. Waystones only does it with the "
+                        + "line \"[mintmachine_realms:destination_locked] mintmachine_realms:destination_lock()\" in "
+                        + "warpRequirements (config/waystones-common.toml). Players in creative are never stopped. "
+                        + "Entries for mods that aren't installed are skipped. Keep the client and server copies the "
+                        + "same.");
         JsonObject locks = new JsonObject();
         lock(locks, "twilightforest:twilight_forest", "botania:main/gaia_guardian_kill", "Defeat the Gaia Guardian");
         String cleared = "mintmachine:space/cleared_for_launch";
