@@ -9,9 +9,10 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /**
- * Where a player left from on their last trip to the Deep Ocean, the Sky Islands, the Caving Dimension or the
- * Steamworks Realm, for the
- * Homeward Compass: the spot 1.5 blocks out of the portal on the side they walked in from. Kept in the player's
+ * Where a player left from on their last trip to the Deep Ocean, the Sky Islands, the Caving Dimension, the Steamworks
+ * Realm, the Twilight Forest, the Aether or the Undergarden, for the Homeward Compass: the spot 1.5 blocks out of the
+ * portal on the side they walked in from (for the Twilight Forest's flat pool, the spot on its rim closest to where
+ * they stood in it). Kept in the player's
  * persistent data (copied to the new player on respawn). The KubeJS scripts kept it in KubeJS's own persistent data
  * (mmp_dim, mmp_x, mmp_y, mmp_z), which is read once if there's none here yet.
  */
@@ -37,6 +38,16 @@ public final class ReturnPoint {
         t.putString("dim", level.dimension().location().toString());
         t.putDouble("x", x);
         t.putDouble("y", rect.corner().getY());
+        t.putDouble("z", z);
+        player.getPersistentData().put(KEY, t);
+    }
+
+    /** A return point at this exact spot (feet at y), for portals that aren't upright frames. */
+    public static void rememberAt(Player player, Level level, double x, double y, double z) {
+        CompoundTag t = new CompoundTag();
+        t.putString("dim", level.dimension().location().toString());
+        t.putDouble("x", x);
+        t.putDouble("y", y);
         t.putDouble("z", z);
         player.getPersistentData().put(KEY, t);
     }

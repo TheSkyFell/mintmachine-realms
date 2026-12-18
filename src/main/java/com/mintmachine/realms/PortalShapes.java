@@ -1,5 +1,7 @@
 package com.mintmachine.realms;
 
+import java.util.Set;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -97,6 +99,55 @@ public final class PortalShapes {
             }
         }
         return null;
+    }
+
+    /**
+     * A spot beside a flat portal of this kind (the Twilight Forest's pool) touching the entity: on the rim, the
+     * closest to the entity, with solid ground under it and two free blocks above. Null if the entity isn't in such a
+     * portal or there's nowhere to stand.
+     */
+    public static PoolRim.Spot poolRim(Entity entity, Block portal) {
+        if (portal == Blocks.AIR) {
+            return null;
+        }
+        Level level = entity.level();
+        BlockPos at = entity.blockPosition();
+        for (int dy = -1; dy <= 1; dy++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    BlockPos p = at.offset(dx, dy, dz);
+                    if (level.getBlockState(p).is(portal)) {
+                        int y = p.getY();
+                        Set<Long> pool = PoolRim.pool(p.getX(), p.getZ(), (x, z) -> is(level, x, y, z, portal));
+                        return PoolRim.closest(pool, entity.getX(), entity.getZ(), (x, z) -> {
+                            for (int feet : new int[] {y + 1, y, y + 2}) {
+                                if (standable(level, portal, new BlockPos(x, feet, z))) {
+                                    return feet;
+                                }
+                            }
+                            return null;
+                        });
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Solid ground under feet, and feet and head free (no block in the way, no fluid, no portal). */
+    static boolean standable(Level level, Block portal, BlockPos feet) {
+        BlockState ground = level.getBlockState(feet.below());
+        if (ground.is(portal) || !ground.getFluidState().isEmpty()
+                || ground.getCollisionShape(level, feet.below()).isEmpty()) {
+            return false;
+        }
+        for (BlockPos p : new BlockPos[] {feet, feet.above()}) {
+            BlockState s = level.getBlockState(p);
+            if (s.is(portal) || !s.getFluidState().isEmpty() || !s.getCollisionShape(level, p).isEmpty()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

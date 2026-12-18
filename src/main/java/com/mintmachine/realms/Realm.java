@@ -1,5 +1,8 @@
 package com.mintmachine.realms;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
@@ -76,8 +79,23 @@ public enum Realm {
         return ofDimension(level.dimension().location());
     }
 
-    /** Where the Homeward Compass works: the Deep Ocean, Sky Islands, Caving Dimension and Steamworks Realm. */
+    /**
+     * Where the Homeward Compass works: the Deep Ocean, Sky Islands and Caving Dimension, and the other mods' realms in
+     * {@link OtherRealm} (the Steamworks Realm, the Twilight Forest, the Aether and the Undergarden).
+     */
     public static boolean isAway(Level level) {
-        return ofDimension(level) != null || level.dimension().location().equals(STEAMWORKS);
+        return ofDimension(level) != null || OtherRealm.ofDimension(level) != null;
+    }
+
+    /** Where the Homeward Compass works, for messages: "the Deep Ocean, the Sky Islands, ... or the Undergarden". */
+    public static String awayNames() {
+        List<String> names = new ArrayList<>();
+        for (Realm r : values()) {
+            names.add(r.displayName);
+        }
+        for (OtherRealm r : OtherRealm.values()) {
+            names.add(r.displayName);
+        }
+        return String.join(", ", names.subList(0, names.size() - 1)) + " or " + names.get(names.size() - 1);
     }
 }

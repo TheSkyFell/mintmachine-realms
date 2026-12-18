@@ -10,6 +10,8 @@ import com.mojang.logging.LogUtils;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
@@ -26,7 +28,8 @@ import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 /**
  * Create: Mint &amp; Machine - Realms: the portals to the pack's Deep Ocean, Sky Islands and Caving Dimension, ships
  * through the first two and
- * through the Steamworks Realm portal, the Homeward Compass, and where Cataclysm's Deeplings spawn. In place of the
+ * through the Steamworks Realm portal, the Homeward Compass (also in the Steamworks Realm, the Twilight Forest, the
+ * Aether and the Undergarden, 1.3.1), and where Cataclysm's Deeplings spawn. In place of the
  * KubeJS scripts mintmachine_portals.js, mintmachine_portal_logic.js, mintmachine_portal_travel.js and
  * deep_ocean_deeplings.js; the keys and the compass are still KubeJS items (kubejs/startup_scripts/portal_items.js),
  * so the ids in players' inventories stay the same.
@@ -70,32 +73,42 @@ public final class MintMachineRealms {
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickItem.class, HomewardCompass::onRightClick);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.Clone.class, ReturnPoint::onClone);
         NeoForge.EVENT_BUS.addListener(FinalizeSpawnEvent.class, Deeplings::onFinalizeSpawn);
-        if (ModList.get().isLoaded("create_dimension")) {
-            NeoForge.EVENT_BUS.addListener(EntityTravelToDimensionEvent.class, MintMachineRealms::onTravel);
-        }
+        NeoForge.EVENT_BUS.addListener(EntityTravelToDimensionEvent.class, MintMachineRealms::onTravel);
     }
 
     /**
-     * Steamworks Realm: Create: Dimension's portal never calls BBL Portals' callbacks, so the Homeward Compass's return
-     * point is saved here, just before a player goes through it (NeoForge posts this before any dimension change). The
-     * player is standing in the portal then, so they come back 1.5 blocks out of it, as for the other two portals. Not
-     * covered: players carried through on a ship, who aren't standing in the portal.
+     * The other mods' realms ({@link OtherRealm}: the Steamworks Realm, the Twilight Forest, the Aether and the
+     * Undergarden): their portals never call BBL Portals' callbacks, so the Homeward Compass's return point is saved
+     * here, just before a player goes through one (NeoForge posts this before any dimension change). The player is
+     * standing in the portal then, so they come back 1.5 blocks out of an upright portal on the side they walked in
+     * from, as for the pack's own portals, or onto the rim of the Twilight Forest's pool next to where they stepped in.
+     * Not covered: players who go another way (Waystones, a ship that carries them through), who aren't standing in
+     * the portal; their compass keeps the return point of their last portal trip, or the world spawn.
      */
-    private static void onTravel(EntityTravelToDimensionEvent event) {
+    static void onTravel(EntityTravelToDimensionEvent event) {
+        OtherRealm to = OtherRealm.ofDimension(event.getDimension().location());
+        if (to == null) {
+            return;
+        }
         try {
-            if (!(event.getEntity() instanceof Player player) || !(player.level() instanceof ServerLevel level)) {
+            if (!(event.getEntity() instanceof Player player) || !(player.level() instanceof ServerLevel level)
+                    || level.dimension().location().equals(to.dimension)) {
                 return;
             }
-            if (!event.getDimension().location().equals(Realm.STEAMWORKS)
-                    || level.dimension().location().equals(Realm.STEAMWORKS)) {
-                return;
-            }
-            PortalShapes.Rect rect = PortalShapes.rectNear(player, PortalShapes.block(Realm.STEAMWORKS_PORTAL));
-            if (rect != null) {
-                ReturnPoint.remember(player, level, rect);
+            Block portal = PortalShapes.block(to.portal);
+            if (to.flat) {
+                PoolRim.Spot spot = PortalShapes.poolRim(player, portal);
+                if (spot != null) {
+                    ReturnPoint.rememberAt(player, level, spot.x() + 0.5, spot.y(), spot.z() + 0.5);
+                }
+            } else if (portal != Blocks.AIR) {
+                PortalShapes.Rect rect = PortalShapes.rectNear(player, portal);
+                if (rect != null) {
+                    ReturnPoint.remember(player, level, rect);
+                }
             }
         } catch (RuntimeException e) {
-            LOG.error("[Realms] Steamworks Realm return point", e);
+            LOG.error("[Realms] Return point for {}", to.displayName, e);
         }
     }
 
