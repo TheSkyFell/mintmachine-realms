@@ -8,6 +8,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -221,6 +222,38 @@ public final class PortalShapes {
         if (level.getBlockState(lamp).isAir()) {
             level.setBlock(lamp, Blocks.LANTERN.defaultBlockState(), 3);
         }
+    }
+
+    /**
+     * Carves the room a Caving Dimension portal is built in, around a 2x3 portal with its lower corner at pos: 6 blocks
+     * along it, 5 across and 4 high, cleared to air, with a floor of the given block and a lantern in the far corner
+     * from the first (bedrock is left). Lava, water and falling blocks (sand, gravel) in the shell around it are turned
+     * to stone, so nothing pours or drops in. Caves the room cuts into stay open.
+     */
+    static void room(Level level, BlockPos pos, Direction.Axis axis, Block floor) {
+        for (int a = -3; a <= 4; a++) {
+            for (int p = -3; p <= 3; p++) {
+                for (int h = -1; h <= 4; h++) {
+                    BlockPos b = at(pos, axis, a, p, h);
+                    BlockState s = level.getBlockState(b);
+                    if (s.is(Blocks.BEDROCK)) {
+                        continue;
+                    }
+                    boolean inside = a >= -2 && a <= 3 && p >= -2 && p <= 2 && h >= 0 && h <= 3;
+                    boolean underfoot = a >= -2 && a <= 3 && p >= -2 && p <= 2 && h == -1;
+                    if (inside) {
+                        if (!s.isAir()) {
+                            level.setBlock(b, Blocks.AIR.defaultBlockState(), 3);
+                        }
+                    } else if (underfoot) {
+                        level.setBlock(b, floor.defaultBlockState(), 3);
+                    } else if (!s.getFluidState().isEmpty() || s.getBlock() instanceof FallingBlock) {
+                        level.setBlock(b, Blocks.STONE.defaultBlockState(), 3);
+                    }
+                }
+            }
+        }
+        level.setBlock(at(pos, axis, 3, 2, 0), Blocks.LANTERN.defaultBlockState(), 3);
     }
 
     /** The block a along the portal, p across it and h up from its lower corner. */

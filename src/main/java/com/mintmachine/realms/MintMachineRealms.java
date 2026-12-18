@@ -24,7 +24,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 
 /**
- * Create: Mint &amp; Machine - Realms: the portals to the pack's Deep Ocean and Sky Islands, ships through them and
+ * Create: Mint &amp; Machine - Realms: the portals to the pack's Deep Ocean, Sky Islands and Caving Dimension, ships
+ * through the first two and
  * through the Steamworks Realm portal, the Homeward Compass, and where Cataclysm's Deeplings spawn. In place of the
  * KubeJS scripts mintmachine_portals.js, mintmachine_portal_logic.js, mintmachine_portal_travel.js and
  * deep_ocean_deeplings.js; the keys and the compass are still KubeJS items (kubejs/startup_scripts/portal_items.js),

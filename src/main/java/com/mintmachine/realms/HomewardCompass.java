@@ -14,8 +14,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
  * The Homeward Compass (an item of the pack's KubeJS scripts; recipe in kubejs/data/kubejs/recipe/portals/): from
- * anywhere in the Deep Ocean, the Sky Islands or the Steamworks Realm, back to where you left from, or to the
- * Overworld's spawn if that isn't known. Was mintmachine_portal_travel.js.
+ * anywhere in the Deep Ocean, the Sky Islands, the Caving Dimension or the Steamworks Realm, back to where you left
+ * from, or to the Overworld's spawn if that isn't known. Was mintmachine_portal_travel.js.
  */
 final class HomewardCompass {
     private HomewardCompass() {}
@@ -32,7 +32,8 @@ final class HomewardCompass {
         }
         if (!Realm.isAway(player.level())) {
             player.displayClientMessage(Component.literal(
-                    "The needle only moves in the Deep Ocean, the Sky Islands or the Steamworks Realm.")
+                    "The needle only moves in the Deep Ocean, the Sky Islands, the Caving Dimension or the "
+                            + "Steamworks Realm.")
                     .withStyle(ChatFormatting.RED), true);
             return;
         }

@@ -25,9 +25,9 @@ import net.neoforged.fml.ModList;
 
 /**
  * With AeroPortals, an airship or submarine that touches one of the portals goes through with its crew and comes out
- * in front of the paired portal, still moving the same way: the Ocean and Sky portals (type mintmachine:portals) and
- * Create: Dimension's Steamworks Realm portal (mintmachine:steamworks). Either can be switched off in
- * config/aeroportals-server.toml (travel_methods.disabled). Was the AeroPortals part of the portal scripts.
+ * in front of the paired portal, still moving the same way: the Ocean and Sky portals (type mintmachine:portals; not
+ * the Caving portal) and Create: Dimension's Steamworks Realm portal (mintmachine:steamworks). Either can be switched
+ * off in config/aeroportals-server.toml (travel_methods.disabled). Was the AeroPortals part of the portal scripts.
  */
 final class ShipPortals implements AeroPortalType {
     /** Ships come out this far in front of the portal. */
@@ -98,6 +98,9 @@ final class ShipPortals implements AeroPortalType {
             PortalShapes.Rect rect = PortalShapes.rect(level, hit, portal);
             if (rect == null) {
                 return null;
+            }
+            if (rect.realm() != null && !rect.realm().ships) {
+                return null; // the Caving Dimension: no sky for a ship to come out into
             }
             Destination d = portalId.equals(Realm.STEAMWORKS_PORTAL)
                     ? Steamworks.destination(level, rect)

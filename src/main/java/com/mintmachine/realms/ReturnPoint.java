@@ -9,7 +9,8 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /**
- * Where a player left from on their last trip to the Deep Ocean, the Sky Islands or the Steamworks Realm, for the
+ * Where a player left from on their last trip to the Deep Ocean, the Sky Islands, the Caving Dimension or the
+ * Steamworks Realm, for the
  * Homeward Compass: the spot 1.5 blocks out of the portal on the side they walked in from. Kept in the player's
  * persistent data (copied to the new player on respawn). The KubeJS scripts kept it in KubeJS's own persistent data
  * (mmp_dim, mmp_x, mmp_y, mmp_z), which is read once if there's none here yet.

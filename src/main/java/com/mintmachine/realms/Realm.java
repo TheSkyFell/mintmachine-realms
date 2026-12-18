@@ -6,12 +6,19 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
-/** The pack's two dimensions with portals of their own, and the names of everything else the portals touch. */
+/** The pack's three dimensions with portals of their own, and the names of everything else the portals touch. */
 public enum Realm {
     OCEAN("create:copper_casing", "kubejs:ocean_key", "mintmachine:deep_ocean", "the Deep Ocean",
-            Blocks.SPRUCE_PLANKS, 0x2E9CCA),
+            Blocks.SPRUCE_PLANKS, 0x2E9CCA, true),
     SKY("create:brass_casing", "kubejs:sky_key", "mintmachine:sky_islands", "the Sky Islands",
-            Blocks.SMOOTH_STONE, 0xF2C14E);
+            Blocks.SMOOTH_STONE, 0xF2C14E, true),
+    /**
+     * The Caving Dimension: all stone between a bedrock floor and roof (the dimension's id is still mintmachine:mines,
+     * from the Mine Gate it had before, so existing worlds keep what they dug). Arrivals get a small room carved out.
+     * No ships: there is no open sky to come out into.
+     */
+    CAVES("create:andesite_casing", "kubejs:caving_key", "mintmachine:mines", "the Caving Dimension",
+            Blocks.POLISHED_ANDESITE, 0x9AA39E, false);
 
     /** Every BBL portal is this one block; the frame under it says which portal it is. */
     public static final ResourceLocation PORTAL = ResourceLocation.parse("portals:custom_portal");
@@ -29,14 +36,17 @@ public enum Realm {
     /** The floor under a portal built in this dimension (in the Overworld it's spruce planks). */
     public final Block floor;
     public final int tint;
+    /** Whether airships and submarines go through this realm's portals (with AeroPortals). */
+    public final boolean ships;
 
-    Realm(String frame, String key, String dimension, String displayName, Block floor, int tint) {
+    Realm(String frame, String key, String dimension, String displayName, Block floor, int tint, boolean ships) {
         this.frame = ResourceLocation.parse(frame);
         this.key = ResourceLocation.parse(key);
         this.dimension = ResourceLocation.parse(dimension);
         this.displayName = displayName;
         this.floor = floor;
         this.tint = tint;
+        this.ships = ships;
     }
 
     public Block frameBlock() {
@@ -66,7 +76,7 @@ public enum Realm {
         return ofDimension(level.dimension().location());
     }
 
-    /** The Deep Ocean, the Sky Islands or the Steamworks Realm: where the Homeward Compass works. */
+    /** Where the Homeward Compass works: the Deep Ocean, Sky Islands, Caving Dimension and Steamworks Realm. */
     public static boolean isAway(Level level) {
         return ofDimension(level) != null || level.dimension().location().equals(STEAMWORKS);
     }

@@ -15,12 +15,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.DensityFunction;
 
 /**
- * Where the Ocean and Sky portals lead. The first time anything goes through one, the matching portal is built on the
- * other side and the two are paired in BBL Portals' own pairing list; every later trip uses that pair.
+ * Where the Ocean, Sky and Caving portals lead. The first time anything goes through one, the matching portal is built
+ * on the other side and the two are paired in BBL Portals' own pairing list; every later trip uses that pair.
  * <ul>
  * <li>Deep Ocean: on a small raft at the surface (BBL Portals on its own would build it ~240 blocks underwater).</li>
  * <li>Sky Islands: on the island below; over open sky, on the nearest island instead (it can be a few hundred blocks
  * away). A stone pad at Y 128 only if no island can be found.</li>
+ * <li>Caving Dimension: at the same X, Z and (within the stone) Y, in a small room carved out of the rock.</li>
  * <li>Overworld: on the ground, or on a raft if it is water.</li>
  * </ul>
  * Uses BBL Portals' classes: only called when it's installed.
@@ -78,7 +79,12 @@ public final class PortalLinks {
         }
         int x = rect.corner().getX();
         int z = rect.corner().getZ();
-        BlockPos spot = dim.equals(Realm.SKY.dimension) ? skyArrival(dst, portal, x, z) : null;
+        BlockPos spot = null;
+        if (dim.equals(Realm.SKY.dimension)) {
+            spot = skyArrival(dst, portal, x, z);
+        } else if (dim.equals(Realm.CAVES.dimension)) {
+            spot = caveArrival(dst, portal, x, rect.corner().getY(), z, rect.axis());
+        }
         if (spot == null) {
             spot = new BlockPos(x, arrivalY(dst, dim, x, z), z);
         }
@@ -98,6 +104,26 @@ public final class PortalLinks {
             return SKY_PAD_Y;
         }
         return y;
+    }
+
+    // ---- Caving Dimension: a room carved out of the rock ----
+
+    /** Where to build a new Caving Dimension portal for a source portal at (x, y, z): a carved room, never null. */
+    static BlockPos caveArrival(ServerLevel level, Block portal, int x, int y, int z, Direction.Axis axis) {
+        int cy = CaveArrival.y(y, level.getMinBuildHeight(), level.getMaxBuildHeight());
+        int cx = x;
+        for (int nudge : CaveArrival.NUDGES) {
+            level.getChunk((x + nudge) >> 4, z >> 4);
+            if (!PortalShapes.portalNear(level, portal, x + nudge, cy, z)) {
+                cx = x + nudge;
+                break;
+            }
+        }
+        BlockPos spot = new BlockPos(cx, cy, z);
+        PortalShapes.room(level, spot, axis, Realm.CAVES.floor);
+        MintMachineRealms.LOG.info("[Realms] Caving Dimension portal for ({}, {}, {}): room carved at ({}, {}, {})", x,
+                y, z, cx, cy, z);
+        return spot;
     }
 
     // ---- Sky Islands: arriving over open sky goes to the nearest island ----
